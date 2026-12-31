@@ -368,7 +368,8 @@ const showLayoutSwitcher = import.meta.env.DEV && layout && slug;
     nav ._tags a,
     nav .tags-trigger,
     .tag-chips code,
-    .tag-chip {
+    .tag-chip,
+    .month-chip {
       font-size: 12px;
     }
     /* Mobile tags alignment: the fixed bottom-left list is a flex
@@ -602,6 +603,7 @@ const showLayoutSwitcher = import.meta.env.DEV && layout && slug;
      red-text-only, desktop solid #b91c1c blocks with white text;
      both superseded). Padding on the 4-point grid. */
   .tag-chip,
+  .month-chip,
   nav ._tag a {
     display: inline-block;
     background: rgba(200, 16, 46, 0.08);
@@ -610,9 +612,18 @@ const showLayoutSwitcher = import.meta.env.DEV && layout && slug;
     padding: 4px 8px;
     text-decoration: none;
   }
+  /* Archives month-year links (2026-12-31): same chip shape as
+     the tag chips above — translucent background, 8px radius,
+     4px 8px padding, mono via the wrapping <code> — but grey
+     instead of red. */
+  .month-chip {
+    background: rgba(102, 102, 102, 0.08);
+    color: #666;
+  }
   /* Tag/month page heading (2026-12-31): code chips naming the
      filter — tag = "photos", or year = "2017" month = "December"
-     — centred above the count. Supersedes the count-only header
+     — centred above the cards, no post count (count removed
+     2026-12-31). Supersedes the count-only header
      that did not repeat the tag name. Rounded to match the new
      tag chips. */
   .code-chips {
@@ -631,13 +642,11 @@ const showLayoutSwitcher = import.meta.env.DEV && layout && slug;
     padding: 4px 8px;
     border-radius: 8px;
   }
-  .tag-page-title {
-    text-align: center;
-    margin: 0 0 4px;
-  }
+  /* Back link sits at the BOTTOM of tag/month detail, after the
+     cards (2026-12-31; was above them). */
   .tag-page-back {
     text-align: center;
-    margin: 0 0 20px;
+    margin: 20px 0 0;
   }
   ._post_root {
     color: #444;
@@ -1136,7 +1145,20 @@ const showLayoutSwitcher = import.meta.env.DEV && layout && slug;
     aspect-ratio: 3 / 2;
     background: #202020;
   }
-  .post-card-media .unveil {
+  /* Selectors carry the extra `figure` element on purpose
+     (2026-12-31 half-image fix): UnveilImage's scoped styles
+     are inlined in a <style> tag AFTER this stylesheet, and
+     Astro's [data-astro-cid] attribute boosts their
+     specificity to exactly tie the old .post-card-media
+     .unveil rules — so the component rules won on order:
+     figure margin 0 12px 12px + photo aspect-ratio, img
+     height:100% + inset:0, while object-fit:none from here
+     still won. Result: the photo rendered at intrinsic
+     size (640-1148px variant) centred in the 3:2 frame,
+     showing only the middle of it. figure.unveil
+     (0,2,1 / 0,3,2) beats the scoped rules outright,
+     regardless of order. */
+  .post-card-media figure.unveil {
     margin: 0;
     width: 100%;
     height: 100%;
@@ -1144,21 +1166,22 @@ const showLayoutSwitcher = import.meta.env.DEV && layout && slug;
     max-height: none;
     background: transparent;
   }
-  /* Original ._cover img: width 100%, height auto, vertically
-     centred with top 50% + translate(0%,-50%). Overrides
-     UnveilImage's inset:0 / height:100% / contain, which
-     letterboxed the photo. */
-  .post-card-media .unveil img.unveil-large {
+  /* Cover photo fills the 3:2 frame: object-fit: cover,
+     centred — width-first fill with excess cropped, as the
+     original ._cover img did. (Cover crop is intended;
+     in-body photos keep contain/no-crop.) The blur layer
+     covers the frame the same way while loading. */
+  .post-card-media figure.unveil img.unveil-large,
+  .post-card-media figure.unveil img.unveil-blur {
+    position: absolute;
+    inset: 0;
     width: 100%;
-    height: auto;
-    top: 50%;
-    left: 0;
-    bottom: auto;
-    right: auto;
-    transform: translate(0%, -50%);
-    object-fit: none;
+    height: 100%;
+    transform: none;
+    object-fit: cover;
+    object-position: center center;
   }
-  .post-card-media .unveil img.unveil-large.is-loaded {
+  .post-card-media figure.unveil img.unveil-large.is-loaded {
     /* Original: ._post_preview ._img-container img.loaded { opacity: 0.5 } */
     opacity: 0.5;
   }

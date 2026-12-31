@@ -53,7 +53,11 @@ const tagNames = [...new Set(posts.flatMap((p) => p.data.tags))].sort();
       {
         months.map((m) => (
           <li>
-            <a href={`/archives/${m.year}/${m.month}/`}>{m.label}</a>
+            <code>
+              <a class="month-chip" href={`/archives/${m.year}/${m.month}/`}>
+                {m.label}
+              </a>
+            </code>
           </li>
         ))
       }

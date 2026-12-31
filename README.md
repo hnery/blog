@@ -393,7 +393,10 @@ original `posts_list.ejs`).
   `/archives/<year>/<month>/` (`src/pages/archives/[year]/[month].astro`,
   paths derived from post dates), header code chips
   `year = "2017"` `month = "December"`, then that month's posts
-  as cover cards. No categories section (posts have none).
+  as cover cards. Month-year links are grey chips with the same
+  shape as the tag chips (translucent `rgba(102,102,102,0.08)`
+  background, `#666` text, `border-radius: 8px`,
+  `padding: 4px 8px`). No categories section (posts have none).
 - **Tags:** on `/archives/` all tags are laid out horizontally,
   centred, wrapping to a new line when they overflow (flex row,
   `justify-content: center`, `flex-wrap: wrap`), translucent red
@@ -405,8 +408,10 @@ original `posts_list.ejs`).
   tag's posts, newest first, each shown with its hero cover — the
   same cover-card treatment as the home page (cover photo, centred
   title, link to the post). Tag page header (2026-12-31,
-  superseding count-only): code chip `tag = "photos"` above the
-  "N posts tagged" count and back link. Code chips: monospace
+  superseding count-only): code chip `tag = "photos"` only — no
+  "N posts tagged" count on tag or month detail — and the
+  `< all archives` back link at the bottom, after the cards.
+  Code chips: monospace
   14px, `#f2f2f2` background, `padding: 4px 8px`,
   `border-radius: 8px`, centred. No inline expand/collapse.
 
@@ -757,3 +762,16 @@ dot hit-area `inset: -17px` (10px dot + 17px each side = the
 44px tap target), the 3px progress bar, border/outline widths,
 font sizes, and layout geometry (768px/748px widths, 493px
 cover max-height, 10px dot size, 10px counter radius).
+
+## Cover half-image fix (2026-12-31)
+
+Home/tag/month cover photos showed only the middle of the image.
+Cause: UnveilImage's Astro-scoped styles are inlined after the
+BaseLayout stylesheet and [data-astro-cid] boosted them to tie
+.post-card-media .unveil specificity, so component rules won on
+order (figure margins/photo aspect, img height:100%/inset:0)
+while object-fit:none from BaseLayout still applied — the photo
+rendered at intrinsic variant size centred in the 3:2 frame.
+Fix: .post-card-media figure.unveil selectors (higher
+specificity regardless of order) and object-fit:cover on both
+cover layers. In-body photos keep contain/no-crop.

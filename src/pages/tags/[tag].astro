@@ -8,8 +8,8 @@
 // the title, link to the post; design fix 7). No
 // inline expand/collapse anywhere: the filtering is the page itself.
 // Header (2026-12-31): a code chip naming the filter —
-// tag = "photos" — above the "N posts tagged" count and back
-// link. Supersedes the count-only header.
+// tag = "photos" — with no post count; the "< all archives"
+// back link sits at the bottom, after the cards.
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import UnveilImage from '../../components/UnveilImage.astro';
@@ -35,12 +35,6 @@ const { tag, posts } = Astro.props;
   <div class="post-list">
     <p class="code-chips">
       <code class="code-chip">tag = "{tag}"</code>
-    </p>
-    <h2 class="tag-page-title">
-      {posts.length} post{posts.length === 1 ? '' : 's'} tagged
-    </h2>
-    <p class="tag-page-back">
-      <a href="/archives/">&lt; all tags</a>
     </p>
     <ul class="post-cards">
       {
@@ -83,5 +77,8 @@ const { tag, posts } = Astro.props;
         })
       }
     </ul>
+    <p class="tag-page-back">
+      <a href="/archives/">&lt; all archives</a>
+    </p>
   </div>
 </BaseLayout>

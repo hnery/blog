@@ -3,8 +3,9 @@
 // One page per year-month present in post dates (derived in
 // getStaticPaths, not hardcoded), reached by clicking a
 // month-year link on /archives/. Header is code chips —
-// year = "2017" month = "December" (2026-12-31) — above the
-// post count, then that month's posts as cover cards, same
+// year = "2017" month = "December" (2026-12-31), no post
+// count, then that month's posts as cover cards and the
+// "< all archives" back link at the bottom, same
 // treatment and shared .post-list as home/tag pages (single
 // column below 1920px, 2 columns of 720px previews at 1920px+).
 import { getCollection } from 'astro:content';
@@ -49,12 +50,6 @@ const { year, monthName, posts } = Astro.props;
       <code class="code-chip">year = "{year}"</code>
       <code class="code-chip">month = "{monthName}"</code>
     </p>
-    <h2 class="tag-page-title">
-      {posts.length} post{posts.length === 1 ? '' : 's'}
-    </h2>
-    <p class="tag-page-back">
-      <a href="/archives/">&lt; all archives</a>
-    </p>
     <ul class="post-cards">
       {
         posts.map((post) => {
@@ -94,5 +89,8 @@ const { year, monthName, posts } = Astro.props;
         })
       }
     </ul>
+    <p class="tag-page-back">
+      <a href="/archives/">&lt; all archives</a>
+    </p>
   </div>
 </BaseLayout>
