@@ -1,0 +1,125 @@
+# One-time Hexo -> Astro migration. Pushed to the astro-migration branch
+# together with the Astro text files (the GitHub connector can only push
+# UTF-8 text, not the 100 binary JPGs). The photos already exist on this
+# branch under source/_posts/<slug>/large/, inherited from master, so this
+# workflow moves them into the Astro tree, deletes the Hexo tree, deletes
+# itself, and pushes the result back to astro-migration.
+#
+# Trigger: push to astro-migration touching this file. That fires when the
+# connector pushes it. workflow_dispatch is listed for completeness, but a
+# dispatch-only workflow must live on the default branch to be runnable, so
+# the push trigger is the one that actually runs it here.
+# Re-run safety: the commit this workflow pushes deletes this file, and
+# pushes made with GITHUB_TOKEN do not trigger new workflow runs anyway.
+
+name: Migrate Hexo to Astro (one-time)
+
+on:
+  push:
+    branches: [astro-migration]
+    paths: [.github/workflows/migrate-astro.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: migrate-astro
+  cancel-in-progress: false
+
+jobs:
+  migrate:
+    if: github.ref == 'refs/heads/astro-migration'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout astro-migration
+        uses: actions/checkout@v4
+        with:
+          ref: astro-migration
+          fetch-depth: 0
+
+      - name: Move photos, delete Hexo tree, delete self
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          # Idempotency: if the Hexo tree is already gone and all 100
+          # photos are already in place, there is nothing to do.
+          if [ -z "$(find source/_posts -type f 2>/dev/null | head -1)" ]; then
+            count=$(find src/assets/posts -name '*.jpg' | wc -l)
+            if [ "$count" -eq 100 ]; then
+              echo "Already migrated: 100 photos in src/assets/posts, no source/_posts. Nothing to do."
+              exit 0
+            fi
+            echo "::error::source/_posts is missing but only $count/100 photos are in src/assets/posts. Refusing to continue."
+            exit 1
+          fi
+
+          declare -A expected=(
+            [2016]=40
+            [2017]=25
+            [about]=1
+            [academy-of-sciences]=11
+            [london]=10
+            [newyork-sights]=11
+            [peterluger]=1
+            [resume]=1
+          )
+
+          total=0
+          for slug in "${!expected[@]}"; do
+            shopt -s nullglob
+            photos=(source/_posts/"$slug"/large/*.jpg)
+            if [ "${#photos[@]}" -ne "${expected[$slug]}" ]; then
+              echo "::error::$slug: expected ${expected[$slug]} photos in source/_posts/$slug/large/, found ${#photos[@]}. Refusing to continue."
+              exit 1
+            fi
+            mkdir -p "src/assets/posts/$slug"
+            for photo in "${photos[@]}"; do
+              git mv "$photo" "src/assets/posts/$slug/$(basename "$photo")"
+            done
+            total=$((total + ${#photos[@]}))
+            echo "$slug: moved ${#photos[@]} photos"
+          done
+
+          if [ "$total" -ne 100 ]; then
+            echo "::error::Expected to move 100 photos, moved $total."
+            exit 1
+          fi
+
+          count=$(find src/assets/posts -name '*.jpg' | wc -l)
+          if [ "$count" -ne 100 ]; then
+            echo "::error::Expected 100 photos in src/assets/posts after move, found $count."
+            exit 1
+          fi
+
+          # Delete the Hexo tree explicitly. This also removes every
+          # small/ twin under source/_posts/<slug>/small/.
+          # Astro files pushed as text (package.json, package-lock.json,
+          # README.md, .gitignore, public/CNAME, src/**, ...) are NOT in
+          # this list and are left untouched. The root CNAME is the old
+          # Hexo one; Astro's copy lives at public/CNAME.
+          git rm -r --ignore-unmatch -- source themes scaffolds
+          git rm --ignore-unmatch -- _config.yml yarn.lock CNAME
+
+          # Remove this one-time workflow so the merged repo does not keep it.
+          git rm --ignore-unmatch -- .github/workflows/migrate-astro.yml
+
+          # git mv / git rm leave empty directories behind; prune them so
+          # the working tree matches the committed tree.
+          find source themes scaffolds -type d -empty -delete 2>/dev/null || true
+
+          git status --short
+
+      - name: Commit and push back to astro-migration
+        shell: bash
+        run: |
+          set -euo pipefail
+          if git diff --cached --quiet; then
+            echo "No staged changes; nothing to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Migrate Hexo to Astro: move photos, delete Hexo tree"
+          git push origin HEAD:astro-migration
