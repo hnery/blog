@@ -218,7 +218,9 @@ const showLayoutSwitcher = import.meta.env.DEV && layout && slug;
     --month-bg: rgba(102, 102, 102, 0.08);
     --month: #666;
     --faint: #f2f2f2;
-    --focus: #666;
+    --line: #ddd;
+    --date: #595959;
+    --focus: #8a5a12;
   }
   @media (prefers-color-scheme: dark) {
     :root {
@@ -233,7 +235,9 @@ const showLayoutSwitcher = import.meta.env.DEV && layout && slug;
       --month-bg: rgba(168, 168, 168, 0.14);
       --month: #a8a8a8;
       --faint: #242424;
-      --focus: #b5b5b5;
+      --line: #3a3a3a;
+      --date: #a8a8a8;
+      --focus: #e0aa4e;
     }
   }
   /* Skip link target: the fixed nav is ~44px tall (more with the
@@ -268,7 +272,7 @@ const showLayoutSwitcher = import.meta.env.DEV && layout && slug;
   select:focus-visible,
   textarea:focus-visible {
     outline: 2px solid var(--focus);
-    outline-offset: 4px;
+    outline-offset: 2px;
   }
   /* Reduced motion: no cross-fades, width animations, control fades
      or progress-bar motion for users who asked the OS to reduce
@@ -332,6 +336,11 @@ const showLayoutSwitcher = import.meta.env.DEV && layout && slug;
     width: 100%;
     min-width: 320px;
     font-family: Menlo, Monaco, Consolas, 'Courier New', monospace;
+    /* Silent-drift alignment to preview staging (2026-12-31):
+       nav 15px/1.4 ink (was inherited 16px/1.6, links #666). */
+    font-size: 15px;
+    line-height: 1.4;
+    color: var(--ink-strong);
   }
   nav ul {
     margin-left: 12px;
@@ -350,9 +359,9 @@ const showLayoutSwitcher = import.meta.env.DEV && layout && slug;
   nav li a,
   nav li a a:hover,
   nav li a a:focus {
-    padding: 8px;
+    padding: 12px;
     text-decoration: none;
-    color: var(--muted);
+    color: var(--ink-strong);
   }
   nav ._tags {
     position: fixed;
@@ -376,7 +385,7 @@ const showLayoutSwitcher = import.meta.env.DEV && layout && slug;
   nav .tags-trigger {
     font: inherit;
     font-weight: bold;
-    color: var(--muted);
+    color: var(--ink-strong);
     background: none;
     border: none;
     padding: 0;
@@ -405,6 +414,7 @@ const showLayoutSwitcher = import.meta.env.DEV && layout && slug;
     .tag-chip,
     .month-chip {
       font-size: 12px;
+      min-height: 24px;
     }
     /* Mobile tags alignment: the fixed bottom-left list is a flex
        row, vertically centred, so the expanded tag chips share the
@@ -443,7 +453,7 @@ const showLayoutSwitcher = import.meta.env.DEV && layout && slug;
     nav li a,
     nav li a a:hover,
     nav li a a:focus {
-      padding: 8px;
+      padding: 12px;
     }
     /* NOTE on specificity: the base nav .layout-menu rules below
        come LATER in this stylesheet than these media blocks, so
@@ -490,6 +500,8 @@ const showLayoutSwitcher = import.meta.env.DEV && layout && slug;
     nav li._brand {
       float: none;
       text-align: right;
+      margin-top: 8px;
+      margin-bottom: 8px;
     }
     nav ._tags li {
       margin: 0;
@@ -498,8 +510,8 @@ const showLayoutSwitcher = import.meta.env.DEV && layout && slug;
     }
     nav ._tags {
       position: relative;
-      margin-top: 60px;
-      padding-right: 12px;
+      margin-top: 32px;
+      padding-right: 4px;
     }
     nav ._tags ._tag {
       display: inline;
@@ -593,8 +605,14 @@ const showLayoutSwitcher = import.meta.env.DEV && layout && slug;
     font-size: 16px;
     font-weight: bold;
   }
+  ._post_root h5 {
+    font-size: 15px;
+  }
+  ._post_root h6 {
+    font-size: 14px;
+  }
   a {
-    color: var(--muted);
+    color: var(--ink);
   }
   /* Archives page — original archive.ejs: centred, #666. */
   ._archive {
@@ -603,6 +621,8 @@ const showLayoutSwitcher = import.meta.env.DEV && layout && slug;
   }
   ._archive h3 {
     margin-top: 32px;
+    font-size: 24px;
+    color: var(--ink-strong);
   }
   /* Tags section, tightened by half: the "tags" heading sits closer
      to the content above it and to the chips below it, and the
@@ -651,7 +671,12 @@ const showLayoutSwitcher = import.meta.env.DEV && layout && slug;
        here — archives chips previously relied on the browser's
        default <code> font, nav tags on inheriting from <nav>. */
     font-family: Menlo, Monaco, Consolas, 'Courier New', monospace;
-    display: inline-block;
+    font-size: 15px;
+    line-height: 1.4;
+    box-sizing: border-box;
+    min-height: 28px;
+    display: inline-flex;
+    align-items: center;
     background: var(--tag-bg);
     color: var(--tag);
     border-radius: 8px;
@@ -694,6 +719,8 @@ const showLayoutSwitcher = import.meta.env.DEV && layout && slug;
     /* Nav element — monospace like all nav (2026-12-31); was
        inheriting the sans body font. */
     font-family: Menlo, Monaco, Consolas, 'Courier New', monospace;
+    font-size: 14px;
+    line-height: 1.4;
     text-align: center;
     margin: 20px 0 0;
   }
@@ -717,10 +744,12 @@ const showLayoutSwitcher = import.meta.env.DEV && layout && slug;
     margin-top: 12px;
     font-size: 14px;
   }
-  ._post_root h1,
+  ._post_root h1 {
+    margin-top: 40px;
+  }
   ._post_root h2,
   ._post_root h3 {
-    margin-top: 40px;
+    margin-top: 44px;
   }
   ._post_root h4 {
     margin-top: 32px;
@@ -731,9 +760,11 @@ const showLayoutSwitcher = import.meta.env.DEV && layout && slug;
   ._post_root h4,
   ._post_root h5,
   ._post_root h6 {
+    box-sizing: border-box;
     max-width: var(--post-max-text-width);
     margin-left: auto;
     margin-right: auto;
+    padding: 0 12px;
   }
   /* Post body text, matched to the preview (2026-12-31): block
      paragraphs/lists in a centred 640px column (--post-max-text-
@@ -753,6 +784,53 @@ const showLayoutSwitcher = import.meta.env.DEV && layout && slug;
     text-align: left;
     font-size: 16px;
   }
+  /* Inline elements styled like the preview (2026-12-31 drift
+     alignment; were browser defaults): code as a faint mono
+     chip, blockquote with a left rule, hr in the line token,
+     body links ink + underlined. Tokens keep both schemes. */
+  ._post_root a {
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  ._post_root ._pagination a {
+    color: var(--muted);
+    text-decoration: none;
+  }
+  ._post_root ._pagination a:hover {
+    text-decoration: underline;
+  }
+  ._post_root code {
+    font-family: Menlo, Monaco, Consolas, 'Courier New', monospace;
+    font-size: 0.9em;
+    background: var(--faint);
+    color: var(--ink);
+    padding: 0 4px;
+    border-radius: 4px;
+  }
+  ._post_root blockquote {
+    box-sizing: border-box;
+    max-width: var(--post-max-text-width);
+    margin: 16px auto;
+    padding: 0 20px 0 16px;
+    border-left: 2px solid var(--line);
+    text-align: left;
+  }
+  ._post_root blockquote p {
+    margin: 0;
+    padding: 0;
+  }
+  ._post_root ul li,
+  ._post_root ol li {
+    margin: 4px 0;
+  }
+  ._post_root hr {
+    box-sizing: border-box;
+    max-width: var(--post-max-text-width);
+    margin: 32px auto;
+    border: 0;
+    border-top: 1px solid var(--line);
+  }
   ._post_root ._date {
     /* Clear floated pullquotes (Peter Luger restaurant info) so
        the footer always sits BELOW post content, never beside it. */
@@ -762,13 +840,13 @@ const showLayoutSwitcher = import.meta.env.DEV && layout && slug;
        so footer text never touches the viewport edge. */
     box-sizing: border-box;
     max-width: var(--post-max-text-width);
-    margin: 20px auto 12px;
+    margin: 28px auto 12px;
     padding: 0 20px;
     /* Metadata, not body text: 13px monospace, #666 (5.74:1 on
        white, WCAG AA). #888 was 3.54:1 and failed AA. */
     font-family: Menlo, Monaco, Consolas, 'Courier New', monospace;
     font-size: 13px;
-    color: var(--muted);
+    color: var(--date);
   }
   /* Layout menu — lives INSIDE the hovering <nav> at its
      BOTTOM/END (after the tags), post pages only (BaseLayout
@@ -794,11 +872,12 @@ const showLayoutSwitcher = import.meta.env.DEV && layout && slug;
     margin: 0;
     text-align: center;
     font-family: Menlo, Monaco, Consolas, 'Courier New', monospace;
-    font-size: 0.85em;
+    font-size: 15px;
+    line-height: 1.4;
   }
   nav .layout-menu-trigger {
     font: inherit;
-    color: var(--muted);
+    color: var(--ink-strong);
     background-color: var(--nav-chip);
     border: none;
     padding: 4px 12px 8px;
@@ -827,7 +906,7 @@ const showLayoutSwitcher = import.meta.env.DEV && layout && slug;
     margin: 0 8px;
     padding: 0;
     text-decoration: none;
-    color: var(--muted);
+    color: var(--ink-strong);
   }
   nav .layout-switcher a[aria-current='page'] {
     font-weight: bold;
@@ -1094,7 +1173,8 @@ const showLayoutSwitcher = import.meta.env.DEV && layout && slug;
     margin: 20px auto 0;
     padding: 0 20px;
     font-family: Menlo, Monaco, Consolas, 'Courier New', monospace;
-    font-size: 0.8em;
+    font-size: 14px;
+    line-height: 1.4;
     display: flex;
     justify-content: space-between;
     gap: 24px;
@@ -1191,7 +1271,7 @@ const showLayoutSwitcher = import.meta.env.DEV && layout && slug;
      — pointer-events: none lets the click pass straight to the <a>. */
   .post-card:focus-visible {
     outline: 2px solid var(--focus);
-    outline-offset: 4px;
+    outline-offset: 2px;
   }
   /* Every home cover is the SAME size: a fixed 3:2 frame
      (._placeholder padding-bottom: 66%), copied from the original
@@ -1278,7 +1358,8 @@ const showLayoutSwitcher = import.meta.env.DEV && layout && slug;
     justify-content: center;
     text-align: center;
     padding: 0 36px; /* doubled from 18px — more breathing room for the title inside the cover */
-    color: #ddd; /* original ._title colour */
+    color: #fff;
+    letter-spacing: -0.5px;
     font-family: Menlo, Monaco, Consolas, 'Courier New', monospace;
     font-size: 20px; /* 80% of the previous 1.6em (20.48px), rounded to a whole px */
     font-weight: bold;
@@ -1305,7 +1386,8 @@ const showLayoutSwitcher = import.meta.env.DEV && layout && slug;
     margin-top: 8px;
     font-size: 14px;
     font-weight: normal;
-    color: #ddd;
+    line-height: 1.55;
+    color: #eee;
   }
   .post-list {
     max-width: 768px;
@@ -1459,6 +1541,18 @@ const showLayoutSwitcher = import.meta.env.DEV && layout && slug;
     }
     ._post_root ._title {
       margin: 24px 20px 40px;
+    }
+    /* Preview mobile heading inset is 24px (12px body padding +
+       12px heading padding); production body padding is 0 on
+       mobile, so headings carry the full 24px here. Desktop
+       keeps 12px inside the 640px column (above). */
+    ._post_root h1,
+    ._post_root h2,
+    ._post_root h3,
+    ._post_root h4,
+    ._post_root h5,
+    ._post_root h6 {
+      padding: 0 24px;
     }
   }
 </style>

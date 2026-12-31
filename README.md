@@ -820,3 +820,26 @@ dark --bg #171717, --ink #b5b5b5, --ink-strong #e2e2e2,
 --month-bg rgba(168,168,168,0.14), --faint #242424,
 --focus #b5b5b5; color-scheme: light dark. Cover frame/scrim
 and carousel over-photo controls unchanged in both schemes.
+
+## Silent-drift alignment to preview staging (2026-12-31)
+
+User: "Yeah align silent drift values." Production values moved
+to preview: nav 15px/1.4, link padding 12px, ink colour
+(--ink-strong, was 16px/1.6 #666), rail li margin 8px, rail
+tags margin-top 32px / padding-right 4px (was 60/12); tag/month
+chips 15px desktop / 12px mobile, line-height 1.4, min-height
+28/24px; archives h3 24px ink (was ~18.7px #666); prev/next
+14px (was 12.8px), back link 14px (was 16px), date #595959
+(--date; dark #a8a8a8) margin-top 28px; h5 15px / h6 14px,
+h2/h3 margin-top 44px, headings padding 0 12px in the 640px
+column (0 24px mobile, matching preview's 12+12 inset since
+production body padding is 0 there); single-photo mobile inset
+24px, grid/masonry mobile inset 16px (desktop unchanged);
+inline code faint mono chip, blockquote left rule, hr --line,
+list item margin 4px, body links ink + underline; cover title
+#fff letter-spacing -0.5px, excerpt #eee line-height 1.55
+(cover opacity 0.5 / no border unchanged); focus outline
+accent --focus #8a5a12 light / #e0aa4e dark, offset 2px.
+Unchanged by decision: portrait 600px cap, post order, alt
+text, no all-posts link, right-aligned unboxed pullquote,
+96px mobile bottom clearance, month 2-column, footer 44% cap.

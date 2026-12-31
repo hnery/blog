@@ -85,12 +85,12 @@ const columns = Math.max(...rows.map((r) => r.reduce((n, c) => n + (c.colspan ??
     width: min(100%, calc(600px * var(--ar-num)));
     margin-inline: auto;
   }
-  /* Mobile: 12px side inset aligning with covers/single
-     photos (body padding is 0 below 1100px). */
+  /* Mobile: 16px side inset (2026-12-31 drift alignment to
+     preview; was 12px). Desktop margin 12px 4px unchanged. */
   @media (max-width: 1099px) {
     .photo-grid, .masonry {
-      margin-left: 12px;
-      margin-right: 12px;
+      margin-left: 16px;
+      margin-right: 16px;
     }
   }
 </style>
