@@ -1,0 +1,73 @@
+---
+// Archives — /archives/
+// The original nav links here, and the original archive.ejs lists
+// categories, tags, and monthly archives. This prototype's posts have
+// tags but no categories, so the page lists: tags, then the monthly
+// archives — all 9 posts by date, newest first.
+//
+// Tags: all tags are laid out horizontally, centred, wrapping to a
+// new line when they overflow, and they are red. Clicking a tag
+// navigates to its dedicated tag page (/tags/<tag>/), which filters
+// down to only that tag's posts, each with its hero cover. There is
+// no inline expand/collapse on this page.
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const posts = (await getCollection('posts')).sort((a, b) =>
+  b.data.date.localeCompare(a.data.date),
+);
+const slug = (post: (typeof posts)[number]) =>
+  post.id.replace(/\.mdx$/, '');
+
+const MONTHS = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December',
+];
+function monthLabel(d: string): string {
+  const dt = new Date(d.replace(' ', 'T'));
+  return `${MONTHS[dt.getMonth()]} ${dt.getFullYear()}`;
+}
+// Monthly groups, newest month first, posts newest first within.
+const months: { label: string; posts: typeof posts }[] = [];
+for (const post of posts) {
+  const label = monthLabel(post.data.date);
+  const group = months.find((m) => m.label === label);
+  if (group) group.posts.push(post);
+  else months.push({ label, posts: [post] });
+}
+// Unique tags, alphabetical. No post counts are shown behind
+// each tag on /archives/ — just the tag name.
+const tagNames = [...new Set(posts.flatMap((p) => p.data.tags))].sort();
+---
+
+<BaseLayout title="Archives">
+  <div class="_archive text-center center-block">
+    <h3>tags</h3>
+    <p class="tag-chips">
+      {
+        tagNames.map((tag) => (
+          <code>
+            <a class="tag-chip" href={`/tags/${tag}/`}>
+              {tag}
+            </a>
+          </code>
+        ))
+      }
+    </p>
+    <h3>archives</h3>
+    {
+      months.map((m) => (
+        <>
+          <h4>{m.label}</h4>
+          <ul>
+            {m.posts.map((post) => (
+              <li>
+                <a href={`/${slug(post)}/`}>{post.data.title}</a>
+              </li>
+            ))}
+          </ul>
+        </>
+      ))
+    }
+  </div>
+</BaseLayout>

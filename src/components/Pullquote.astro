@@ -1,0 +1,40 @@
+---
+// Pullquote.astro — replacement for Hexo's {% pullquote %} tag.
+// Used once, in peterluger.md:
+//   {% pullquote monospace small pull-right %} … {% endpullquote %}
+// The inner content is markdown, rendered through the slot.
+// Classes are the Hexo pullquote classes: monospace type, small size,
+// pulled to the right of the text column.
+interface Props {
+  className?: string;
+}
+const { className = '' } = Astro.props;
+---
+
+<blockquote class={`pullquote ${className}`}>
+  <slot />
+</blockquote>
+
+<style>
+  .pullquote {
+    float: right;
+    max-width: 45%;
+    margin: 0 0 12px 20px;
+    padding: 0;
+    border: none;
+    text-align: left;
+  }
+  .pullquote.monospace {
+    font-family: Menlo, Monaco, Consolas, "Courier New", monospace;
+  }
+  .pullquote.small {
+    font-size: 0.85em;
+    line-height: 1.6;
+  }
+  .pullquote p {
+    margin: 0 0 0.4em;
+  }
+  .pullquote p:last-child {
+    margin-bottom: 0;
+  }
+</style>

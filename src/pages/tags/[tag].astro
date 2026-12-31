@@ -1,0 +1,84 @@
+---
+// Tag page — /tags/<tag>/
+// One dedicated page per real frontmatter tag. Clicking a tag
+// (on /archives/ or in a post page's nav) navigates here: the page
+// filters down to only the posts with that tag, newest first, each
+// shown with its hero cover — the same cover-card treatment as the
+// home page (cover photo, centred title, small excerpt underneath
+// the title, link to the post; design fix 7). No
+// inline expand/collapse anywhere: the filtering is the page itself.
+// The header states only the count — "N posts tagged" — and does
+// NOT repeat the tag name (the tag is already known from the link
+// the user clicked).
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import UnveilImage from '../../components/UnveilImage.astro';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('posts');
+  const tagNames = [...new Set(posts.flatMap((p) => p.data.tags))].sort();
+  return tagNames.map((tag) => ({
+    params: { tag },
+    props: {
+      tag,
+      posts: posts
+        .filter((p) => p.data.tags.includes(tag))
+        .sort((a, b) => b.data.date.localeCompare(a.data.date)),
+    },
+  }));
+}
+
+const { tag, posts } = Astro.props;
+---
+
+<BaseLayout title={`#${tag}`}>
+  <div class="post-list">
+    <h2 class="tag-page-title">
+      {posts.length} post{posts.length === 1 ? '' : 's'} tagged
+    </h2>
+    <p class="tag-page-back">
+      <a href="/archives/">&lt; all tags</a>
+    </p>
+    <ul class="post-cards">
+      {
+        posts.map((post) => {
+          const slug = post.id.replace(/\.mdx$/, '');
+          // Cover: frontmatter photos[0], else the first image in the
+          // post, else a plain title card (gear has no images at all).
+          const cover = post.data.photos?.[0] ?? post.data.gallery?.[0];
+          const excerpt = post.data.excerpt;
+          return (
+            <li>
+              <a
+                class="post-card"
+                href={`/${slug}/`}
+                aria-label={`Open post: ${post.data.title}`}
+              >
+                {cover ? (
+                  <div class="post-card-media">
+                    <UnveilImage post={slug} file={cover} alt="" />
+                    <span class="post-card-title">
+                      <span>{post.data.title}</span>
+                      {excerpt && (
+                        <small class="post-card-excerpt" set:html={excerpt} />
+                      )}
+                    </span>
+                  </div>
+                ) : (
+                  <div class="post-card-media post-card-media--plain">
+                    <span class="post-card-title">
+                      <span>{post.data.title}</span>
+                      {excerpt && (
+                        <small class="post-card-excerpt" set:html={excerpt} />
+                      )}
+                    </span>
+                  </div>
+                )}
+              </a>
+            </li>
+          );
+        })
+      }
+    </ul>
+  </div>
+</BaseLayout>

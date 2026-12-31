@@ -1,0 +1,17 @@
+---
+import { getCollection, render } from 'astro:content';
+import PostPage from '../layouts/PostPage.astro';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('posts');
+  return posts.map((entry) => ({
+    params: { slug: entry.id.replace(/\.mdx$/, '') },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+---
+
+<PostPage entry={entry} Content={Content} layout={entry.data.mediaLayout} />

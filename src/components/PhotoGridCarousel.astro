@@ -1,0 +1,69 @@
+---
+// PhotoGridCarousel.astro — the carousel-mode rendering of ONE photo_grid
+// block, inline at its original spot in the prose.
+//
+// A {% photo_grid %} block becomes a carousel of just that block's images
+// (flattened in row order), not a carousel of the whole post. Each block
+// is its own React island (client:visible, so it hydrates only when
+// scrolled into view). The counter is per block ("1 / 3"), not per post.
+//
+// Single {% img_unveil %} images are NOT turned into carousels — see
+// PostPage.astro: a 1-slide carousel (prev/next + "1 / 1") would be
+// over-chromed for a lone photo, so those stay plain UnveilImages.
+import { getImage } from 'astro:assets';
+import Carousel, { type CarouselImage } from './Carousel';
+import type { GridCell } from './PhotoGrid.astro';
+import { resolveImage, getPlaceholder } from '../lib/images';
+
+interface Props {
+  post: string;
+  rows: GridCell[][];
+}
+
+const { post, rows } = Astro.props;
+// Flatten in document order: row by row, cell by cell.
+const files = rows.flatMap((row) => row.map((cell) => cell.file));
+
+const images: CarouselImage[] = await Promise.all(
+  files.map(async (file) => {
+    const { large, width, height } = resolveImage(post, file);
+    const [opt, blur] = await Promise.all([
+      getImage({
+        src: large,
+        widths: [640, 768, 1152],
+        format: 'webp',
+      }),
+      // Blur placeholder generated at build time from the large
+      // image only — no small/ file. Null falls back to the plain
+      // stage background (see Carousel.tsx).
+      getPlaceholder(large),
+    ]);
+    // No filename is passed to the carousel — it is never shown.
+    return {
+      src: opt.src,
+      srcSet: opt.srcSet.attribute,
+      blurSrc: blur?.src ?? null,
+      width,
+      height,
+    };
+  }),
+);
+
+// Fixed HEIGHT for the whole block: the FIRST image's aspect ratio
+// (width/height of images[0]) sets it — the max height is dictated
+// by the first image, not by the tallest photo in the block and not
+// by a fixed cap. At full column width the frame height is column
+// width / first-image aspect (e.g. a 4:3 first photo is 576px tall,
+// a square first photo 768px tall). Only a very tall first image is
+// reined in, by the generous viewport cap in BaseLayout
+// (min(1200px, 90vh)): the frame is narrowed to cap * aspect so its
+// height is the cap, still at the first image's aspect ratio.
+// The WIDTH is dynamic per slide (Carousel.tsx): fixed height ×
+// the current slide's aspect ratio, capped at the viewport, so a
+// later slide with a different aspect (e.g. Zaanse Schans in 2017:
+// square, square, then 4:3) widens the frame to fill it exactly
+// instead of letterboxing — no cropping, height unchanged.
+const stageAspect = images[0].width / images[0].height;
+---
+
+<Carousel images={images} stageAspect={stageAspect} client:visible />

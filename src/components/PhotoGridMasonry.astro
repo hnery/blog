@@ -1,0 +1,26 @@
+---
+// PhotoGridMasonry.astro — the masonry-mode rendering of ONE photo_grid
+// block, inline at its original spot in the prose.
+//
+// A {% photo_grid %} block becomes a masonry layout of just that block's
+// images (flattened in row order), not a masonry gallery of the whole
+// post. The grid's colspan/rowspan have no meaning in a CSS-columns
+// masonry, so they are dropped here — the images keep their document
+// order and real aspect ratios. No JavaScript is shipped.
+//
+// Single {% img_unveil %} images stay plain UnveilImages (see
+// PostPage.astro): one image is already a single masonry item.
+import Masonry from './Masonry.astro';
+import type { GridCell } from './PhotoGrid.astro';
+
+interface Props {
+  post: string;
+  rows: GridCell[][];
+}
+
+const { post, rows } = Astro.props;
+// Flatten in document order: row by row, cell by cell.
+const files = rows.flatMap((row) => row.map((cell) => cell.file));
+---
+
+<Masonry post={post} files={files} />
