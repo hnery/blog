@@ -7,9 +7,9 @@
 // home page (cover photo, centred title, small excerpt underneath
 // the title, link to the post; design fix 7). No
 // inline expand/collapse anywhere: the filtering is the page itself.
-// The header states only the count — "N posts tagged" — and does
-// NOT repeat the tag name (the tag is already known from the link
-// the user clicked).
+// Header (2026-12-31): a code chip naming the filter —
+// tag = "photos" — above the "N posts tagged" count and back
+// link. Supersedes the count-only header.
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import UnveilImage from '../../components/UnveilImage.astro';
@@ -33,6 +33,9 @@ const { tag, posts } = Astro.props;
 
 <BaseLayout title={`#${tag}`}>
   <div class="post-list">
+    <p class="code-chips">
+      <code class="code-chip">tag = "{tag}"</code>
+    </p>
     <h2 class="tag-page-title">
       {posts.length} post{posts.length === 1 ? '' : 's'} tagged
     </h2>

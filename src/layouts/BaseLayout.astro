@@ -472,32 +472,18 @@ const showLayoutSwitcher = import.meta.env.DEV && layout && slug;
     nav ._tag a {
       padding: 0;
     }
-    /* Desktop tags keep a RED BACKGROUND highlight — but INLINE:
-       the red is only behind the tag text itself (an
-       inline-block chip hugging the text + its padding), never
-       a full-width bar stretching to the container edge. The
-       <li> wrappers stay block-level (one tag per row,
-       right-aligned) with a transparent background, and the
-       red lives only on the inline-block anchor inside. */
+    /* Desktop tags: translucent red rounded chips (2026-12-31
+       alignment with the preview / user expectation, superseding
+       the solid #b91c1c blocks) — INLINE, hugging the tag text,
+       never a full-width bar. The <li> wrappers stay block-level
+       (one tag per row, right-aligned, fit-content chip) with a
+       transparent background. Chip styling itself is in the base
+       .tag-chip / nav ._tag a rule below, all widths. */
     nav ._tags li {
       background: transparent;
     }
     nav ._tag {
       display: inline-block;
-    }
-    nav ._tag a {
-      display: inline-block;
-      background: #b91c1c;
-      color: #fff;
-      padding: 4px 8px;
-    }
-    /* Same inline red-background highlight for the archives
-       tag chips on desktop. */
-    .tag-chip {
-      display: inline-block;
-      background: #b91c1c;
-      color: #fff;
-      padding: 4px 8px;
     }
     /* On desktop the tags are always visible under the "tags:"
        header, so the (+)/(-) toggle is hidden entirely. */
@@ -594,8 +580,7 @@ const showLayoutSwitcher = import.meta.env.DEV && layout && slug;
   }
   /* Archives — tags: ALL tags laid out horizontally, centred,
      wrapping to a new line when they overflow (flex row,
-     justify-content: center, flex-wrap: wrap), and RED (#b91c1c,
-     a dark red that stays readable on white). Clicking a tag
+     justify-content: center, flex-wrap: wrap), and translucent red rounded chips. Clicking a tag
      navigates to its dedicated tag page (/tags/<tag>/), which
      filters to that tag's posts with their hero covers — there is
      no inline expand/collapse on the archives page. The nav's
@@ -611,12 +596,41 @@ const showLayoutSwitcher = import.meta.env.DEV && layout && slug;
   .tag-chips code {
     margin: 0;
   }
+  /* Tag chips, ALL widths (2026-12-31): translucent red
+     background, red text, rounded corners — archives chips and
+     post-page nav tags alike, mobile included (mobile was
+     red-text-only, desktop solid #b91c1c blocks with white text;
+     both superseded). Padding on the 4-point grid. */
   .tag-chip,
   nav ._tag a {
-    color: #b91c1c;
+    display: inline-block;
+    background: rgba(200, 16, 46, 0.08);
+    color: #c8102e;
+    border-radius: 8px;
+    padding: 4px 8px;
+    text-decoration: none;
   }
-  /* Tag page heading: just the count ("N posts tagged"), centred
-     — the tag name is not repeated. */
+  /* Tag/month page heading (2026-12-31): code chips naming the
+     filter — tag = "photos", or year = "2017" month = "December"
+     — centred above the count. Supersedes the count-only header
+     that did not repeat the tag name. Rounded to match the new
+     tag chips. */
+  .code-chips {
+    text-align: center;
+    margin: 0 0 8px;
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .code-chip {
+    font-family: Menlo, Monaco, Consolas, 'Courier New', monospace;
+    font-size: 14px;
+    background: #f2f2f2;
+    color: #444;
+    padding: 4px 8px;
+    border-radius: 8px;
+  }
   .tag-page-title {
     text-align: center;
     margin: 0 0 4px;
@@ -663,20 +677,23 @@ const showLayoutSwitcher = import.meta.env.DEV && layout && slug;
     margin-left: auto;
     margin-right: auto;
   }
+  /* Post body text, matched to the preview (2026-12-31): block
+     paragraphs/lists in a centred 640px column (--post-max-text-
+     width), 16px system sans / 1.6 / #444 inherited from body.
+     Was display:inline-block;width:auto with 20px side margins,
+     which sized each paragraph to its longest line and read as a
+     different font/layout from the preview. Left-aligned, not
+     justified (rivers at mobile widths). Headings, excerpt and
+     date keep their own rules above/below. */
   ._post_root p,
   ._post_root ul,
   ._post_root ol {
+    display: block;
     max-width: var(--post-max-text-width);
-    display: inline-block;
-    /* Left-aligned, not justified: justified text with no
-       hyphens creates rivers and stretched word gaps, worst at
-       mobile widths. Body is #444 (9.7:1 on white, AAA) rather
-       than the original's #666, which read washed out over long
-       photo-essay paragraphs. Nav links and metadata stay #666. */
+    margin: 16px auto;
+    padding: 0 20px;
     text-align: left;
-    width: auto;
-    margin-left: 20px;
-    margin-right: 20px;
+    font-size: 16px;
   }
   ._post_root ._date {
     margin-top: 20px;

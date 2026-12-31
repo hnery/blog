@@ -67,6 +67,9 @@ added 2026-11-29 (one per tag, 9 tags) bring it to **38 pages**.
 Since 2026-12-17 the layout switcher and the `/carousel/` +
 `/masonry/` comparison routes are dev-only, so a production build is
 **20 pages**: home + archives + 9 posts + 9 tag pages.
+Since 2026-12-31 (live-vs-preview alignment, below) production is
+**24 pages**: + 4 month archive pages (`/archives/2017/01/`, `/02/`,
+`/08/`, `/12/`).
 
 ## How the conversion works
 
@@ -377,38 +380,55 @@ original `posts_list.ejs`).
   appears on post pages. Mobile tags are smaller (12px). When
   collapsed on mobile, nothing tag-related is visible outside
   `tags (+)` itself — the tag `<li>` wrappers are hidden too, so
-  no empty margins peek out. On desktop (≥1100px) each tag keeps
-  a red background highlight: red (`#b91c1c`) background behind
-  white tag text (nav tags and archives tag chips alike) — and
-  the background is INLINE (an `inline-block` chip hugging the
-  tag text + its padding), never a full-width bar stretching to
-  the container edge.
+  no empty margins peek out. Tag chips at all widths (2026-12-31,
+  superseding solid `#b91c1c` desktop blocks / red-text-only
+  mobile): translucent red `rgba(200,16,46,0.08)` background,
+  `#c8102e` text, `border-radius: 8px`, `padding: 4px 8px`,
+  inline-block hugging the text, never a full-width bar.
 - **Archives page** (`/archives/`, `src/pages/archives.astro`):
-  the nav links here, and — following the original `archive.ejs`,
-  which lists categories, tags, and monthly archives — it lists
-  all tags, then all 9 posts grouped by month (January 2017,
-  February 2017, August 2017, December 2017), newest first. The
-  prototype's posts have no categories, so there is no categories
-  section.
+  tags cloud, then month-year links only (December 2017, August
+  2017, February 2017, January 2017), newest first — no posts
+  inline (2026-12-31, superseding posts grouped inline under
+  month headings). Clicking a month goes to
+  `/archives/<year>/<month>/` (`src/pages/archives/[year]/[month].astro`,
+  paths derived from post dates), header code chips
+  `year = "2017"` `month = "December"`, then that month's posts
+  as cover cards. No categories section (posts have none).
 - **Tags:** on `/archives/` all tags are laid out horizontally,
   centred, wrapping to a new line when they overflow (flex row,
-  `justify-content: center`, `flex-wrap: wrap`), and they are red
-  (`#b91c1c`, a dark red that stays readable on white; the nav's
-  per-post tag links are red too). No post counts are shown behind
+  `justify-content: center`, `flex-wrap: wrap`), translucent red
+  rounded chips as above. No post counts are shown behind
   each tag — just the tag name. Clicking a tag navigates to its
   dedicated tag page (`src/pages/tags/[tag].astro`, one page per
   real frontmatter tag — best, food, london, me, newyork, photos,
   resume, sanfrancisco, year), which filters down to only that
   tag's posts, newest first, each shown with its hero cover — the
   same cover-card treatment as the home page (cover photo, centred
-  title, link to the post). The tag page header states only the
-  count — "N posts tagged" ("1 post tagged" for one) — and does
-  not repeat the tag name. There is no inline expand/collapse:
-  the old `<details>` reveal on the archives page is gone.
+  title, link to the post). Tag page header (2026-12-31,
+  superseding count-only): code chip `tag = "photos"` above the
+  "N posts tagged" count and back link. Code chips: monospace
+  14px, `#f2f2f2` background, `padding: 4px 8px`,
+  `border-radius: 8px`, centred. No inline expand/collapse.
 
 The home page has no `hnery` heading: the site title appears
 only in the nav brand. The home page starts directly with the
 post cover cards.
+
+## Live-vs-preview alignment (2026-12-31)
+
+The live site (this build) had drifted from the preview Space on
+five surfaces; aligned at the user's direction: (1) translucent
+red rounded tag chips at all widths (above); (2) post body text
+matched to the preview — block `p`/`ul`/`ol`, `max-width: 640px`,
+`margin: 16px auto`, `padding: 0 20px`, left, explicit 16px
+system sans/1.6/`#444` (was `display:inline-block;width:auto`);
+(3) single-image grid rows centred — lone cell spans the full
+grid width and capped portraits shrink-wrap to
+`600px × aspect-ratio` with auto inline margins (palace_gate
+864×1152 → 450px wide centred, no `#f2f2f2` letterbox figure);
+(4) archives month-year links only + month pages (above);
+(5) `tag = "x"` / `year = "x"` `month = "December"` code-chip
+headers (above).
 
 ## Switching layouts
 

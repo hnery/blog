@@ -73,7 +73,7 @@ const isPortrait = height > width;
 
 <figure
   class={`unveil${isPortrait ? ' unveil--portrait' : ''}`}
-  style={`--ar: ${width} / ${height};`}
+  style={`--ar: ${width} / ${height}; --ar-num: ${width / height};`}
   data-file={file}
 >
   {blur && (
@@ -123,6 +123,17 @@ const isPortrait = height > width;
      (All images use contain now, not just portraits — see below.) */
   .unveil--portrait {
     max-height: 600px;
+    /* Shrink-wrap capped portraits (2026-12-31): at the 600px
+       height cap a portrait's width is 600px x its aspect ratio
+       (palace_gate.jpg 864x1152 = 0.75 -> 450px), so size the
+       figure to that and centre it with auto inline margins
+       instead of a full-width figure letterboxing the photo
+       inside #f2f2f2 bars. Below the cap (narrow screens, grid
+       cells) width is the available width minus the standalone
+       12px gutters; PhotoGrid overrides to the full cell width.
+       No crop: figure aspect still matches the photo. */
+    width: min(calc(100% - 24px), calc(600px * var(--ar-num)));
+    margin-inline: auto;
   }
   .unveil--portrait img {
     object-fit: contain;

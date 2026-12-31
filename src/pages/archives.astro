@@ -1,42 +1,36 @@
 ---
 // Archives — /archives/
-// The original nav links here, and the original archive.ejs lists
-// categories, tags, and monthly archives. This prototype's posts have
-// tags but no categories, so the page lists: tags, then the monthly
-// archives — all 9 posts by date, newest first.
-//
-// Tags: all tags are laid out horizontally, centred, wrapping to a
-// new line when they overflow, and they are red. Clicking a tag
-// navigates to its dedicated tag page (/tags/<tag>/), which filters
-// down to only that tag's posts, each with its hero cover. There is
-// no inline expand/collapse on this page.
+// Tags cloud, then month-year links only (2026-12-31 alignment
+// with the preview, superseding posts listed inline under month
+// headings): clicking a month goes to /archives/<year>/<month>/,
+// which reveals that month's posts as cover cards. Clicking a tag
+// goes to /tags/<tag>/ likewise. No posts inline here.
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 
 const posts = (await getCollection('posts')).sort((a, b) =>
   b.data.date.localeCompare(a.data.date),
 );
-const slug = (post: (typeof posts)[number]) =>
-  post.id.replace(/\.mdx$/, '');
 
 const MONTHS = [
   'January', 'February', 'March', 'April', 'May', 'June',
   'July', 'August', 'September', 'October', 'November', 'December',
 ];
-function monthLabel(d: string): string {
-  const dt = new Date(d.replace(' ', 'T'));
-  return `${MONTHS[dt.getMonth()]} ${dt.getFullYear()}`;
-}
-// Monthly groups, newest month first, posts newest first within.
-const months: { label: string; posts: typeof posts }[] = [];
+// Unique year-months present in post dates, newest first.
+// Date strings are "YYYY-MM-DD HH:MM:SS" — parse the parts
+// directly, no timezone shifting.
+const months: { year: string; month: string; label: string }[] = [];
 for (const post of posts) {
-  const label = monthLabel(post.data.date);
-  const group = months.find((m) => m.label === label);
-  if (group) group.posts.push(post);
-  else months.push({ label, posts: [post] });
+  const [year, month] = post.data.date.split('-');
+  if (!months.some((m) => m.year === year && m.month === month)) {
+    months.push({
+      year,
+      month,
+      label: `${MONTHS[Number(month) - 1]} ${year}`,
+    });
+  }
 }
-// Unique tags, alphabetical. No post counts are shown behind
-// each tag on /archives/ — just the tag name.
+// Unique tags, alphabetical. No post counts behind each tag.
 const tagNames = [...new Set(posts.flatMap((p) => p.data.tags))].sort();
 ---
 
@@ -55,19 +49,14 @@ const tagNames = [...new Set(posts.flatMap((p) => p.data.tags))].sort();
       }
     </p>
     <h3>archives</h3>
-    {
-      months.map((m) => (
-        <>
-          <h4>{m.label}</h4>
-          <ul>
-            {m.posts.map((post) => (
-              <li>
-                <a href={`/${slug(post)}/`}>{post.data.title}</a>
-              </li>
-            ))}
-          </ul>
-        </>
-      ))
-    }
+    <ul>
+      {
+        months.map((m) => (
+          <li>
+            <a href={`/archives/${m.year}/${m.month}/`}>{m.label}</a>
+          </li>
+        ))
+      }
+    </ul>
   </div>
 </BaseLayout>

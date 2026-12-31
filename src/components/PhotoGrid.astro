@@ -30,8 +30,12 @@ const columns = Math.max(...rows.map((r) => r.reduce((n, c) => n + (c.colspan ??
     rows.flatMap((row) =>
       row.map((cell) => (
         <div
-          class="photo-grid-cell"
-          style={`grid-column: span ${cell.colspan ?? 1}; grid-row: span ${cell.rowspan ?? 1};`}
+          class={`photo-grid-cell${row.length === 1 ? ' photo-grid-cell--lone' : ''}`}
+          style={
+            row.length === 1
+              ? `grid-column: 1 / -1; grid-row: span ${cell.rowspan ?? 1};`
+              : `grid-column: span ${cell.colspan ?? 1}; grid-row: span ${cell.rowspan ?? 1};`
+          }
         >
           <UnveilImage post={post} file={cell.file} />
         </div>
@@ -67,5 +71,18 @@ const columns = Math.max(...rows.map((r) => r.reduce((n, c) => n + (c.colspan ??
   .photo-grid-cell :global(.unveil) {
     margin: 0;
     height: auto;
+  }
+  /* Single-image grid row (2026-12-31): the lone cell spans the
+     full grid width (markup above) and a capped portrait inside
+     it shrink-wraps to 600px x aspect and centres — palace_gate
+     (london, colspan 2 of 2, 864x1152) is a 450px-wide figure
+     centred in the ~760px row, no grey letterbox. In grid cells
+     the portrait width cap is the full cell width (no standalone
+     12px gutters to subtract); margin-inline auto centres it.
+     Multi-image rows (e.g. Blue Mountain mixed row) untouched:
+     each cell still sizes to its own aspect, tops aligned. */
+  .photo-grid-cell :global(.unveil--portrait) {
+    width: min(100%, calc(600px * var(--ar-num)));
+    margin-inline: auto;
   }
 </style>
