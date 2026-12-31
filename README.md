@@ -10,6 +10,14 @@ still serves the old Hexo build from the `gh-pages` branch.
 Source of truth (read-only, untouched):
 `~/workspace/hnery-blog-source/` — the cloned Hexo repo.
 
+> Update 2026-12-31: the "My Gear" post is hidden at Henry's
+> request via `hidden: true` frontmatter — excluded from the
+> production build (home, archives, tags, months, prev/next, and
+> `/gear/` itself 404s), still visible in DEV for previewing
+> drafts. Filtering: `getVisiblePosts()` in `src/lib/posts.ts`,
+> used by every route. 8 visible posts, 23 production pages.
+> Historical counts below describe the original 9-post conversion.
+
 ## What it is
 
 - **All 9 posts**, markdown reused wholesale (see "How the conversion

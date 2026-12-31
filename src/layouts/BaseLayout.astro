@@ -778,11 +778,30 @@ const showLayoutSwitcher = import.meta.env.DEV && layout && slug;
   ._post_root ul,
   ._post_root ol {
     display: block;
+    box-sizing: border-box;
     max-width: var(--post-max-text-width);
     margin: 16px auto;
     padding: 0 20px;
     text-align: left;
     font-size: 16px;
+  }
+  /* Lists contained + indented (2026-12-31): the shared rule
+     above set padding 0 20px, overriding the UA 40px list
+     indent, so outside markers landed in the padding zone at
+     the page edge on mobile. Extra 20px left padding puts the
+     marker at the paragraph text edge (20px) and list text
+     indented slightly inside the column. Nested lists indent
+     a further 20px and drop the column centring. */
+  ._post_root ul,
+  ._post_root ol {
+    padding-left: calc(20px + 20px);
+  }
+  ._post_root li > ul,
+  ._post_root li > ol {
+    max-width: none;
+    margin: 4px 0;
+    padding-right: 0;
+    padding-left: 20px;
   }
   /* Inline elements styled like the preview (2026-12-31 drift
      alignment; were browser defaults): code as a faint mono

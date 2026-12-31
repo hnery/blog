@@ -10,12 +10,12 @@
 // Header (2026-12-31): a code chip naming the filter —
 // tag = "photos" — with no post count; the "< all archives"
 // back link sits at the bottom, after the cards.
-import { getCollection } from 'astro:content';
+import { getVisiblePosts } from '../../lib/posts';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import UnveilImage from '../../components/UnveilImage.astro';
 
 export async function getStaticPaths() {
-  const posts = await getCollection('posts');
+  const posts = await getVisiblePosts();
   const tagNames = [...new Set(posts.flatMap((p) => p.data.tags))].sort();
   return tagNames.map((tag) => ({
     params: { tag },

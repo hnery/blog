@@ -34,7 +34,8 @@ import PhotoGridCarousel from '../components/PhotoGridCarousel.astro';
 import PhotoGridMasonry from '../components/PhotoGridMasonry.astro';
 import VideoUnveil from '../components/VideoUnveil.astro';
 import Pullquote from '../components/Pullquote.astro';
-import { getCollection, type CollectionEntry } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import { getVisiblePosts } from '../lib/posts';
 
 interface Props {
   entry: CollectionEntry<'posts'>;
@@ -74,7 +75,7 @@ function formatDate(d: string): string {
 // DOM order here is next-then-prev so flex space-between puts
 // older left / newer right (and a lone link keeps its side);
 // the visual wording/order matches the original floats.
-const allPosts = (await getCollection('posts')).sort((a, b) =>
+const allPosts = (await getVisiblePosts()).sort((a, b) =>
   b.data.date.localeCompare(a.data.date),
 );
 const postIndex = allPosts.findIndex(

@@ -21,6 +21,11 @@ const posts = defineCollection({
     // NOTE: named `mediaLayout`, not `layout` — Astro reserves frontmatter
     // `layout` for a layout component and would try to import "grid".
     mediaLayout: z.enum(['grid', 'carousel', 'masonry']).default('grid'),
+    // hidden: true — excluded from the production build entirely
+    // (home, archives, tags, months, prev/next, and its own route
+    // 404s); still visible in DEV for previewing drafts. Filtering
+    // lives in src/lib/posts.ts (getVisiblePosts).
+    hidden: z.boolean().default(false),
   }),
 });
 

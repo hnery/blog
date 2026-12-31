@@ -5,10 +5,10 @@
 // headings): clicking a month goes to /archives/<year>/<month>/,
 // which reveals that month's posts as cover cards. Clicking a tag
 // goes to /tags/<tag>/ likewise. No posts inline here.
-import { getCollection } from 'astro:content';
+import { getVisiblePosts } from '../lib/posts';
 import BaseLayout from '../layouts/BaseLayout.astro';
 
-const posts = (await getCollection('posts')).sort((a, b) =>
+const posts = (await getVisiblePosts()).sort((a, b) =>
   b.data.date.localeCompare(a.data.date),
 );
 

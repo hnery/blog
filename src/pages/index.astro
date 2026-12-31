@@ -4,11 +4,11 @@
 // title CENTRED on it, and the excerpt underneath the title — as in the
 // original posts_list.ejs (title, <br>, <small class='_excerpt'>).
 // No "Open post" link, no photo count, no date — just title + excerpt.
-import { getCollection } from 'astro:content';
+import { getVisiblePosts } from '../lib/posts';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import UnveilImage from '../components/UnveilImage.astro';
 
-const posts = (await getCollection('posts')).sort((a, b) =>
+const posts = (await getVisiblePosts()).sort((a, b) =>
   b.data.date.localeCompare(a.data.date),
 );
 ---

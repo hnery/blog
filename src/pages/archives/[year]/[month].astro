@@ -8,7 +8,7 @@
 // "< all archives" back link at the bottom, same
 // treatment and shared .post-list as home/tag pages (single
 // column below 1920px, 2 columns of 720px previews at 1920px+).
-import { getCollection } from 'astro:content';
+import { getVisiblePosts } from '../../../lib/posts';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import UnveilImage from '../../../components/UnveilImage.astro';
 
@@ -17,7 +17,7 @@ export async function getStaticPaths() {
     'January', 'February', 'March', 'April', 'May', 'June',
     'July', 'August', 'September', 'October', 'November', 'December',
   ];
-  const posts = await getCollection('posts');
+  const posts = await getVisiblePosts();
   const keys = [
     ...new Set(
       posts.map((p) => {
