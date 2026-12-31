@@ -785,16 +785,47 @@ const showLayoutSwitcher = import.meta.env.DEV && layout && slug;
     text-align: left;
     font-size: 16px;
   }
-  /* Lists contained + indented (2026-12-31): the shared rule
-     above set padding 0 20px, overriding the UA 40px list
-     indent, so outside markers landed in the padding zone at
-     the page edge on mobile. Extra 20px left padding puts the
-     marker at the paragraph text edge (20px) and list text
-     indented slightly inside the column. Nested lists indent
-     a further 20px and drop the column centring. */
-  ._post_root ul,
+  /* Lists contained, same measure as paragraphs (2026-12-31,
+     revised): ul/ol keep the shared padding 0 20px, so li text
+     sits exactly on the paragraph text edge with the full
+     600px measure (640 column - 20 - 20). The marker hangs in
+     the 20px left gutter instead of pushing text in (extra
+     padding-left narrowed the measure to 580px and inset text
+     20px past paragraphs). Native markers have no position
+     control and landed at the page edge on mobile, so they are
+     made transparent (kept for list semantics / AT numbering)
+     and a ::before marker is placed deterministically in the
+     gutter: bullet box column+4..16, number right-aligned
+     ending 4px before the text. Nested lists indent one 20px
+     step and drop the column centring. */
+  ._post_root ul li,
+  ._post_root ol li {
+    position: relative;
+  }
+  ._post_root li::marker {
+    color: transparent;
+  }
+  ._post_root ul > li::before {
+    content: '•' / '';
+    position: absolute;
+    left: -16px;
+    width: 12px;
+    text-align: center;
+  }
+  ._post_root li > ul > li::before {
+    content: '–' / '';
+  }
   ._post_root ol {
-    padding-left: calc(20px + 20px);
+    counter-reset: post-ol;
+  }
+  ._post_root ol > li {
+    counter-increment: post-ol;
+  }
+  ._post_root ol > li::before {
+    content: counter(post-ol) '.' / '';
+    position: absolute;
+    right: calc(100% + 4px);
+    white-space: nowrap;
   }
   ._post_root li > ul,
   ._post_root li > ol {
@@ -802,6 +833,13 @@ const showLayoutSwitcher = import.meta.env.DEV && layout && slug;
     margin: 4px 0;
     padding-right: 0;
     padding-left: 20px;
+  }
+  /* Loose lists wrap item text in <p>; the shared column rule
+     would re-indent it past the marker edge. */
+  ._post_root li > p {
+    max-width: none;
+    margin: 0;
+    padding: 0;
   }
   /* Inline elements styled like the preview (2026-12-31 drift
      alignment; were browser defaults): code as a faint mono
