@@ -708,8 +708,13 @@ const showLayoutSwitcher = import.meta.env.DEV && layout && slug;
     /* Clear floated pullquotes (Peter Luger restaurant info) so
        the footer always sits BELOW post content, never beside it. */
     clear: both;
-    margin-top: 20px;
-    margin-bottom: 12px;
+    /* Contained in the prose column (2026-12-31): same 640px
+       max-width + 20px side padding as paragraphs/pagination,
+       so footer text never touches the viewport edge. */
+    box-sizing: border-box;
+    max-width: var(--post-max-text-width);
+    margin: 20px auto 12px;
+    padding: 0 20px;
     /* Metadata, not body text: 13px monospace, #666 (5.74:1 on
        white, WCAG AA). #888 was 3.54:1 and failed AA. */
     font-size: 13px;
@@ -1029,7 +1034,15 @@ const showLayoutSwitcher = import.meta.env.DEV && layout && slug;
      oldest post) stays on its original side. */
   ._pagination {
     clear: both;
-    margin-top: 20px;
+    /* Side margins aligned to the prose column (2026-12-31,
+       preview values): 640px max-width centred, 20px side
+       padding, border-box — prev/next text sits 32px from the
+       viewport edge on mobile (12px gutter + 20px), never
+       flush to the edge. */
+    box-sizing: border-box;
+    max-width: var(--post-max-text-width);
+    margin: 20px auto 0;
+    padding: 0 20px;
     font-size: 0.8em;
     display: flex;
     justify-content: space-between;
@@ -1348,10 +1361,34 @@ const showLayoutSwitcher = import.meta.env.DEV && layout && slug;
       display: inline-block;
     }
     nav ._tags {
+      /* Chip edge right next to the 12px left gutter
+         (2026-12-31): fixed left:12px and NO ul margin —
+         nav ul margin 0 12px previously stacked to 24px. */
       left: 12px;
       bottom: 12px;
+      margin: 0;
+      gap: 8px;
     }
     nav ._tags > li {
+      margin: 0;
+      /* The chip itself carries the background/padding; the
+         li wrapper is transparent so no square white box
+         hugs the rounded chip. */
+      background: transparent;
+    }
+    /* Horizontal spacing inside the floating chips: same
+       4px 8px geometry as tag chips. Trigger is a translucent
+       white rounded chip; expanded tags keep translucent red. */
+    nav .tags-trigger {
+      display: inline-flex;
+      align-items: center;
+      box-sizing: border-box;
+      min-height: 32px;
+      padding: 4px 8px;
+      background: rgba(255, 255, 255, 0.7);
+      border-radius: 8px;
+    }
+    nav ._tags.is-open > li.tag-item {
       margin: 0;
     }
     ._content {

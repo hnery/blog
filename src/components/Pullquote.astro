@@ -17,15 +17,36 @@ const { className = '' } = Astro.props;
 
 <style>
   .pullquote {
-    float: right;
-    max-width: 45%;
-    /* Right-aligned restaurant info (Peter Luger), right edge
-       aligned with the prose column's 20px padding. Footer
-       (date + prev/next) clears this float in BaseLayout. */
-    margin: 0 20px 12px 20px;
+    box-sizing: border-box;
+    /* Long unbreakable lines (https://peterluger.com/) must wrap
+       inside the box instead of forcing it wider than the column
+       and causing mobile horizontal scroll (2026-12-31). */
+    overflow-wrap: anywhere;
+    text-align: right;
     padding: 0;
     border: none;
-    text-align: right;
+  }
+  /* Mobile: block, not floated. A 45% float is narrower than the
+     min-content width of the monospace restaurant lines (~196px
+     for the URL at 0.85em), so the float overflowed the column.
+     Full column width minus the 12px gutters, right-aligned. */
+  @media (max-width: 759px) {
+    .pullquote {
+      float: none;
+      width: auto;
+      max-width: calc(100% - 24px);
+      margin: 20px 12px;
+    }
+  }
+  /* Wider: floated right inside the column, right edge aligned
+     with the prose column's 20px padding. Footer (date +
+     prev/next) clears this float in BaseLayout. */
+  @media (min-width: 760px) {
+    .pullquote {
+      float: right;
+      max-width: min(45%, calc(100% - 24px));
+      margin: 0 20px 12px 20px;
+    }
   }
   .pullquote.monospace {
     font-family: Menlo, Monaco, Consolas, "Courier New", monospace;

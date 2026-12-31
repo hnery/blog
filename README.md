@@ -790,3 +790,19 @@ margins 12px on mobile. Pullquote (Peter Luger restaurant
 info) right-aligned, right edge at prose 20px padding; post
 footer date + prev/next clear floats, always below content.
 Desktop unchanged.
+
+## Mobile overflow/footer/tags fix (2026-12-31)
+
+Peter Luger pullquote: below 760px block (float none), max-width
+calc(100% - 24px), margin 20px 12px, text-align right,
+box-sizing border-box, overflow-wrap anywhere — the 45% float
+was narrower than the monospace URL min-content and caused
+horizontal scroll. >=760px float right, max-width
+min(45%, calc(100% - 24px)). Post footer date + pagination:
+max-width 640px, margin-inline auto, padding 0 20px, border-box
+(prev/next text 32px from mobile viewport edge). Floating tags
+mobile: fixed left/bottom 12px with ul margin 0 (was left 12 +
+ul margin 12 = 24px), gap 8px, li background transparent,
+trigger translucent-white rounded chip padding 4px 8px
+min-height 32px; expanded tag chips keep translucent red
+4px 8px. Desktop rail unchanged.
