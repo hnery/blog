@@ -52,7 +52,8 @@ const { className = '' } = Astro.props;
     font-family: Menlo, Monaco, Consolas, "Courier New", monospace;
   }
   .pullquote.small {
-    font-size: 0.85em;
+    /* Explicit 12px (2026-12-31): smaller than body 16px. */
+    font-size: 12px;
     line-height: 1.6;
   }
   .pullquote p {
