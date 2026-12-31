@@ -1,0 +1,60 @@
+---
+// Home / index — post cards.
+// Each card is the post's cover photo (frontmatter photos[0]) with the
+// title CENTRED on it, and the excerpt underneath the title — as in the
+// original posts_list.ejs (title, <br>, <small class='_excerpt'>).
+// No "Open post" link, no photo count, no date — just title + excerpt.
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import UnveilImage from '../components/UnveilImage.astro';
+
+const posts = (await getCollection('posts')).sort((a, b) =>
+  b.data.date.localeCompare(a.data.date),
+);
+---
+
+<BaseLayout title="hnery">
+  <div class="post-list">
+    <ul class="post-cards">
+      {
+        posts.map((post) => {
+          const slug = post.id.replace(/\.mdx$/, '');
+          // Cover: frontmatter photos[0], else the first image in the
+          // post, else a plain title card (gear has no images at all).
+          const cover = post.data.photos?.[0] ?? post.data.gallery?.[0];
+          const excerpt = post.data.excerpt;
+          return (
+            <li>
+              <a
+                class="post-card"
+                href={`/${slug}/`}
+                aria-label={`Open post: ${post.data.title}`}
+              >
+                {cover ? (
+                  <div class="post-card-media">
+                    <UnveilImage post={slug} file={cover} alt="" />
+                    <span class="post-card-title">
+                      <span>{post.data.title}</span>
+                      {excerpt && (
+                        <small class="post-card-excerpt" set:html={excerpt} />
+                      )}
+                    </span>
+                  </div>
+                ) : (
+                  <div class="post-card-media post-card-media--plain">
+                    <span class="post-card-title">
+                      <span>{post.data.title}</span>
+                      {excerpt && (
+                        <small class="post-card-excerpt" set:html={excerpt} />
+                      )}
+                    </span>
+                  </div>
+                )}
+              </a>
+            </li>
+          );
+        })
+      }
+    </ul>
+  </div>
+</BaseLayout>

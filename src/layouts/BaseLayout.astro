@@ -1,0 +1,1272 @@
+---
+interface Props {
+  title: string;
+  // Tags of the current post, if any — the original nav shows the
+  // tags toggle only when the page has tags (nav.ejs: `if (page.tags)`).
+  tags?: string[];
+  // Layout switcher, post pages only: which layout this post is
+  // rendered in, and its slug, so the switcher can live INSIDE the
+  // hovering nav instead of as a bar above the post content.
+  // Home / archives / tag pages pass neither, so no switcher shows.
+  layout?: 'grid' | 'carousel' | 'masonry';
+  slug?: string;
+}
+const { title, tags = [], layout, slug } = Astro.props;
+// Layout switcher is dev-only: it renders under `astro dev` (the Muse
+// preview surface) for comparing grid/carousel/masonry, and never in a
+// production build. Production layout is chosen per post by the
+// `mediaLayout` frontmatter (default grid — the original setup).
+const showLayoutSwitcher = import.meta.env.DEV && layout && slug;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title} — hnery</title>
+  </head>
+  <body>
+    <!-- Skip link (WCAG 2.4.1): first element on the page, visible
+         only on keyboard focus, so keyboard users can jump past the
+         fixed nav — brand, Archives, About, tags, layout — straight
+         to the content. -->
+    <a class="skip-link" href="#main">Skip to content</a>
+    <!-- Global nav — copied from the ORIGINAL Hexo theme
+         (themes/custom/layout/_partial/nav.ejs, included from
+         layout.ejs on every page): brand `hnery` floated left,
+         `Archives` and `About` floated right. On post pages the
+         tags toggle appears too (see nav.css below). -->
+    <nav>
+      <ul class="list-unstyled">
+        <li class="_brand"><a href="/">hnery</a></li>
+        <li><a href="/archives/">Archives</a></li>
+        <li><a href="/about/">About</a></li>
+      </ul>
+      {
+        tags.length > 0 && (
+          <ul class="list-unstyled text-center _tags">
+            {/* Tags toggle — a button with aria-expanded, the same
+                pattern as the layout menu below (not the old :target
+                trick, which was invalid HTML — an <a> wrapping an
+                <li> as a direct child of <ul> — and dropped keyboard
+                focus to <body> when the link hid itself). The script
+                below toggles .is-open on this <ul>, swaps the label
+                tags (+)/tags (-), and moves focus to the first tag
+                on open and back to the trigger on close. */}
+            <li class="tags-toggle">
+              <button
+                type="button"
+                class="tags-trigger"
+                aria-haspopup="true"
+                aria-expanded="false"
+              >
+                tags (+)
+              </button>
+            </li>
+            <li id="tags-header">
+              <code>
+                <b>tags:</b>
+              </code>
+            </li>
+            {tags.map((tag) => (
+              <li class="tag-item">
+                <code class="_tag">
+                  <a href={`/tags/${tag}/`}>{tag}</a>
+                </code>
+              </li>
+            ))}
+          </ul>
+        )
+      }
+      {
+        /* Layout switcher, DEV ONLY (see showLayoutSwitcher above),
+           post pages only, at the BOTTOM/END of the
+           hovering nav — after the tags section — so the tags sit in
+           the same part of the hierarchy as the main nav items
+           (brand, Archives/About, tags), with the switcher last.
+           It is a HOVER menu, like the preview (+) toggle: a small
+           "layout (+)" control; hovering (desktop), focusing
+           (keyboard), or tapping (mobile — the script below toggles
+           .is-open) reveals the grid / carousel / masonry choices,
+           and clicking one selects it (it navigates to that layout
+           route). Closed, only the trigger shows. The post still
+           renders true to the original (title, excerpt, then
+           content) with no extra control bar above it in the page
+           flow — the switcher hovers with the fixed nav (small
+           screens: inline in the one top row, floated right after
+           About) / sits last in the left
+           rail (≥1100px) and adds no spacing, padding, or offset
+           to the content below (._content padding-top stays 40px,
+           as original). */
+        showLayoutSwitcher && (
+          <div class="layout-menu monospace">
+            <button
+              type="button"
+              class="layout-menu-trigger"
+              aria-haspopup="true"
+              aria-expanded="false"
+            >
+              layout (+)
+            </button>
+            <p class="layout-switcher">
+              <a href={`/${slug}/`} aria-current={layout === 'grid' ? 'page' : undefined}>grid</a>
+              <a href={`/${slug}/carousel/`} aria-current={layout === 'carousel' ? 'page' : undefined}>carousel</a>
+              <a href={`/${slug}/masonry/`} aria-current={layout === 'masonry' ? 'page' : undefined}>masonry</a>
+            </p>
+          </div>
+        )
+      }
+    </nav>
+    {/* is:inline is load-bearing: a plain <script> is hoisted/bundled
+        by Astro even when this DEV conditional renders nothing, which
+        would ship the layout-menu JS in production HTML. */}
+    {import.meta.env.DEV && (
+    <script is:inline>
+      // Layout menu (dev only, matching the switcher markup above): hover reveals it on desktop (CSS :hover /
+      // :focus-within); on touch there is no hover, so tapping the
+      // trigger toggles .is-open instead. Clicking a layout link
+      // navigates, so the menu closes by navigation; Escape or a
+      // tap/click outside closes it without selecting.
+      const menu = document.querySelector('.layout-menu');
+      const trigger = document.querySelector('.layout-menu-trigger');
+      if (menu && trigger) {
+        const setOpen = (open) => {
+          menu.classList.toggle('is-open', open);
+          trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
+          trigger.textContent = open ? 'layout (-)' : 'layout (+)';
+        };
+        trigger.addEventListener('click', (e) => {
+          e.stopPropagation();
+          setOpen(!menu.classList.contains('is-open'));
+        });
+        document.addEventListener('click', (e) => {
+          if (!menu.contains(e.target)) setOpen(false);
+        });
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            setOpen(false);
+            trigger.focus();
+          }
+        });
+      }
+    </script>
+    )}
+    <script>
+      // Tags toggle: same button/aria-expanded pattern as the layout
+      // menu. Tapping/clicking the trigger toggles .is-open on the
+      // tags <ul>; opening moves focus to the first tag link, closing
+      // (Escape, toggle, or a tap/click outside) moves focus back to
+      // the trigger, so keyboard focus is never dropped to <body>.
+      const tagsList = document.querySelector('nav ._tags');
+      const tagsTrigger = document.querySelector('.tags-trigger');
+      if (tagsList && tagsTrigger) {
+        const setTagsOpen = (open, moveFocus) => {
+          tagsList.classList.toggle('is-open', open);
+          tagsTrigger.setAttribute('aria-expanded', open ? 'true' : 'false');
+          tagsTrigger.textContent = open ? 'tags (-)' : 'tags (+)';
+          if (moveFocus) {
+            if (open) {
+              const firstTag = tagsList.querySelector('.tag-item a');
+              if (firstTag) firstTag.focus();
+            } else {
+              tagsTrigger.focus();
+            }
+          }
+        };
+        tagsTrigger.addEventListener('click', (e) => {
+          e.stopPropagation();
+          setTagsOpen(!tagsList.classList.contains('is-open'), true);
+        });
+        document.addEventListener('click', (e) => {
+          if (!tagsList.contains(e.target)) setTagsOpen(false, false);
+        });
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && tagsList.classList.contains('is-open')) {
+            setTagsOpen(false, true);
+          }
+        });
+      }
+    </script>
+    <main class="_content" id="main">
+      <slot />
+    </main>
+  </body>
+</html>
+
+<style is:global>
+  /* Faithful to the original custom theme (themes/custom/source/css/post.css):
+     monospace headings, max-width 768px, centred 640px
+     text column, generous top margins on headings. No new branding.
+     Two deliberate legibility deviations from the original: body
+     prose is #444 (not #666) and left-aligned (not justified). */
+  :root {
+    --post-max-text-width: 640px;
+  }
+  /* Skip link target: the fixed nav is ~44px tall (more with the
+     layout row), so a focused element near the top would otherwise
+     slide under it (WCAG 2.4.11). */
+  html {
+    scroll-padding-top: 80px;
+  }
+  .skip-link {
+    position: absolute;
+    left: 12px;
+    top: -100px;
+    z-index: 10001;
+    padding: 8px 12px;
+    background: #fff;
+    color: #444;
+    font-family: Menlo, Monaco, Consolas, 'Courier New', monospace;
+    font-size: 14px;
+    text-decoration: none;
+    outline: 2px solid #666;
+  }
+  .skip-link:focus {
+    top: 12px;
+  }
+  /* Global focus outline (design fix 9): every link/button/control
+     gets the same visible keyboard ring — previously only home
+     cards (.post-card) had one. */
+  a:focus-visible,
+  button:focus-visible,
+  [tabindex]:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid #666;
+    outline-offset: 4px;
+  }
+  /* Reduced motion: no cross-fades, width animations, control fades
+     or progress-bar motion for users who asked the OS to reduce
+     motion. Autoplay is also gated in Carousel.tsx. */
+  @media (prefers-reduced-motion: reduce) {
+    * {
+      transition-duration: 0.01ms !important;
+      animation: none !important;
+    }
+  }
+  body {
+    color: #444;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial,
+      sans-serif;
+    line-height: 1.6;
+    margin: 0;
+    padding: 0 8px;
+    /* Original nav.css: body min-width 320px, no horizontal scroll. */
+    min-width: 320px;
+    overflow-x: hidden;
+  }
+  .list-unstyled {
+    list-style: none;
+    padding: 0;
+  }
+  .text-center {
+    text-align: center;
+  }
+  .center-block {
+    margin-left: auto;
+    margin-right: auto;
+  }
+  /* Content wrapper — original layout.ejs / nav.css:
+     `._content { padding-top: 40px; padding-bottom: 40px;
+     max-width: 768px; }`. The 40px top padding keeps the fixed
+     nav from covering the content. */
+  ._content {
+    padding-top: 40px;
+    padding-bottom: 40px;
+    max-width: 768px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  /* Global nav — copied VERBATIM from the original
+     themes/custom/source/css/nav.css, with only the two
+     Bootstrap-dependent helpers above defined locally.
+     Small screens: `position: fixed; top: 0; z-index: 9999;
+     width: 100%; min-width: 320px` — sticky on top. Brand
+     floated left and bold, links floated right, monospace,
+     #666 links, 8px padding (4-point grid), list items on a
+     rgba(255,255,255,0.7) background, ul margins 0 12px.
+     Tags (post pages only): the list sits fixed at
+     bottom-left, hidden behind a tap — the `tags (+)` /
+     `tags (-)` button toggle (aria-expanded, .is-open on the
+     <ul>), the same pattern as the layout menu. */
+  nav {
+    position: fixed;
+    top: 0;
+    z-index: 9999;
+    width: 100%;
+    min-width: 320px;
+    font-family: Menlo, Monaco, Consolas, 'Courier New', monospace;
+  }
+  nav ul {
+    margin-left: 12px;
+    margin-right: 12px;
+  }
+  nav li._brand {
+    float: left;
+    font-weight: bold;
+  }
+  nav li {
+    float: right;
+    margin-top: 12px;
+    margin-bottom: 12px;
+    background-color: rgba(255, 255, 255, 0.7);
+  }
+  nav li a,
+  nav li a a:hover,
+  nav li a a:focus {
+    padding: 8px;
+    text-decoration: none;
+    color: #666;
+  }
+  nav ._tags {
+    position: fixed;
+    left: 0px;
+    bottom: 0px;
+  }
+  nav ._tag a {
+    padding: 0;
+  }
+  nav ._tags ._tag {
+    display: none;
+  }
+  nav ._tags li {
+    margin: 0 4px;
+    float: left;
+  }
+  /* Tags trigger button: looks like the old tags(+) toggle —
+     monospace, bold, on the same translucent-white nav-item
+     background, at 0.6 opacity on small screens (raised from the
+     old 0.3). */
+  nav .tags-trigger {
+    font: inherit;
+    font-weight: bold;
+    color: #666;
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    opacity: 0.6;
+  }
+  nav ._tags.is-open li ._tag {
+    display: inline;
+  }
+  #tags-header {
+    display: none;
+  }
+  /* Mobile tags: smaller font, and when collapsed NOTHING
+     tag-related is visible outside "tags (+)" itself. Only the
+     toggle <li> and the tag <li>s are direct children of ._tags,
+     so hiding .tag-item (and the header) removes the empty
+     4px-margin wrappers that used to peek out as blank gaps
+     next to "tags (+)" even though their <code> was hidden.
+     When expanded (.is-open, set by the tags script), the tag
+     items come back. */
+  @media (max-width: 1099px) {
+    nav ._tags code,
+    nav ._tags a,
+    nav .tags-trigger,
+    .tag-chips code,
+    .tag-chip {
+      font-size: 12px;
+    }
+    /* Mobile tags alignment: the fixed bottom-left list is a flex
+       row, vertically centred, so the expanded tag chips share the
+       trigger's line instead of floating top-aligned at a different
+       text size. The trigger was 16px while the tags were 12px, so
+       the chips sat higher than the "tags (-)" trigger they expand
+       from; now trigger and tags are the same 12px / 1.6
+       line-height and the flex row centres them on one baseline. */
+    nav ._tags {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    nav ._tags > li {
+      float: none;
+    }
+    nav ._tags > li.tag-item,
+    nav ._tags > li#tags-header {
+      display: none;
+    }
+    nav ._tags.is-open > li.tag-item {
+      display: block;
+      float: none;
+      margin: 0 4px;
+    }
+    /* One-row mobile nav: the layout trigger sits inline in the
+       top nav row (floated right, after About) instead of as a
+       second centred row below it. The main <ul> is floated items
+       only (its own height collapses), so the floated menu lands
+       on the same row. At 320px the four items are tight and may
+       wrap; at phone widths (375px+) they fit on one row. The
+       trigger is at least 15px with a 44px tap area, and its
+       dropdown panel is right-aligned to the trigger so it cannot
+       run off the right edge. Nav link padding is trimmed to
+       8px on mobile to help the row fit. */
+    nav li a,
+    nav li a a:hover,
+    nav li a a:focus {
+      padding: 8px;
+    }
+    /* NOTE on specificity: the base nav .layout-menu rules below
+       come LATER in this stylesheet than these media blocks, so
+       a same-specificity media rule would lose to them (clear:both
+       would win over clear:none, margin:0 over margin:10px…).
+       The doubled class (.layout-menu.layout-menu) raises these
+       rules above the base ones so they actually apply. */
+    nav .layout-menu.layout-menu {
+      clear: none;
+      float: right;
+      text-align: right;
+      margin: 12px 12px 12px 0;
+      font-size: 15px;
+    }
+    nav .layout-menu-trigger.layout-menu-trigger {
+      font-size: 15px;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      padding: 0 12px;
+    }
+    nav .layout-switcher.layout-switcher {
+      left: auto;
+      right: 0;
+      transform: none;
+      text-align: right;
+    }
+  }
+  /* Large screens — original @media(min-width:1100px): the nav
+     becomes a LEFT-ALIGNED column: `float: left; top: 72px;
+     width: 12.5%; min-width: 140px; background: none`, items
+     `float: none; text-align: right` (right-aligned text in the
+     left column). Tags show inline under a `tags:` header, and
+     the (+)/(-) toggles disappear. */
+  @media (min-width: 1100px) {
+    nav {
+      float: left;
+      top: 72px;
+      width: 12.5%;
+      min-width: 140px;
+      background: none;
+    }
+    nav li,
+    nav li._brand {
+      float: none;
+      text-align: right;
+    }
+    nav ._tags li {
+      margin: 0;
+      float: none;
+      opacity: 1;
+    }
+    nav ._tags {
+      position: relative;
+      margin-top: 60px;
+      padding-right: 12px;
+    }
+    nav ._tags ._tag {
+      display: inline;
+    }
+    nav ._tag a {
+      padding: 0;
+    }
+    /* Desktop tags keep a RED BACKGROUND highlight — but INLINE:
+       the red is only behind the tag text itself (an
+       inline-block chip hugging the text + its padding), never
+       a full-width bar stretching to the container edge. The
+       <li> wrappers stay block-level (one tag per row,
+       right-aligned) with a transparent background, and the
+       red lives only on the inline-block anchor inside. */
+    nav ._tags li {
+      background: transparent;
+    }
+    nav ._tag {
+      display: inline-block;
+    }
+    nav ._tag a {
+      display: inline-block;
+      background: #b91c1c;
+      color: #fff;
+      padding: 4px 8px;
+    }
+    /* Same inline red-background highlight for the archives
+       tag chips on desktop. */
+    .tag-chip {
+      display: inline-block;
+      background: #b91c1c;
+      color: #fff;
+      padding: 4px 8px;
+    }
+    /* On desktop the tags are always visible under the "tags:"
+       header, so the (+)/(-) toggle is hidden entirely. */
+    nav ._tags li.tags-toggle {
+      display: none;
+    }
+    #tags-header {
+      display: block;
+    }
+    /* Layout menu at the END of the left rail: right-aligned,
+       stacked with the other nav items, no translucent background
+       on the trigger. The revealed choices drop below the trigger,
+       right-aligned in the rail. Doubled class, as in the mobile
+       block above: the base rules below come later in this
+       stylesheet, so these need the higher specificity to win. */
+    nav .layout-menu.layout-menu {
+      text-align: right;
+      margin-top: 12px;
+      padding: 0 12px 0 0;
+    }
+    nav .layout-menu-trigger.layout-menu-trigger {
+      background: none;
+      padding: 0;
+    }
+    nav .layout-switcher.layout-switcher {
+      left: auto;
+      right: 12px;
+      transform: none;
+      text-align: right;
+      padding: 8px 12px;
+    }
+    nav .layout-switcher.layout-switcher a {
+      display: block;
+      margin: 4px 0;
+    }
+  }
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+  .monospace {
+    font-family: Menlo, Monaco, Consolas, 'Courier New', monospace;
+  }
+  /* Type scale — explicit, not browser-default. The post <h1>
+     previously had no font-size rule and rendered at the browser
+     default 32px, larger than the 20px home cover title and
+     inverting the hierarchy. Now: post h1 26px (the stated 80%
+     rule, actually implemented), h2 21px, h3 18px, h4 16px bold,
+     so there is a real step at each level. */
+  ._post_root h1 {
+    font-size: 26px;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+  }
+  ._post_root h2 {
+    font-size: 21px;
+  }
+  ._post_root h3 {
+    font-size: 18px;
+  }
+  ._post_root h4 {
+    font-size: 16px;
+    font-weight: bold;
+  }
+  a {
+    color: #666;
+  }
+  /* Archives page — original archive.ejs: centred, #666. */
+  ._archive {
+    color: #666;
+    text-align: center;
+  }
+  ._archive h3 {
+    margin-top: 32px;
+  }
+  /* Tags section, tightened by half: the "tags" heading sits closer
+     to the content above it and to the chips below it, and the
+     "archives" heading sits closer to the chips above it. */
+  ._archive > h3:first-child {
+    margin-top: 16px;
+    margin-bottom: 8px;
+  }
+  .tag-chips + h3 {
+    margin-top: 16px;
+  }
+  ._archive ul {
+    list-style: none;
+    padding: 0;
+  }
+  ._archive li {
+    margin: 8px 0;
+  }
+  /* Archives — tags: ALL tags laid out horizontally, centred,
+     wrapping to a new line when they overflow (flex row,
+     justify-content: center, flex-wrap: wrap), and RED (#b91c1c,
+     a dark red that stays readable on white). Clicking a tag
+     navigates to its dedicated tag page (/tags/<tag>/), which
+     filters to that tag's posts with their hero covers — there is
+     no inline expand/collapse on the archives page. The nav's
+     per-post tag links are red too, for consistency. */
+  .tag-chips {
+    margin: 0 0 4px;
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+  }
+  .tag-chips code {
+    margin: 0;
+  }
+  .tag-chip,
+  nav ._tag a {
+    color: #b91c1c;
+  }
+  /* Tag page heading: just the count ("N posts tagged"), centred
+     — the tag name is not repeated. */
+  .tag-page-title {
+    text-align: center;
+    margin: 0 0 4px;
+  }
+  .tag-page-back {
+    text-align: center;
+    margin: 0 0 20px;
+  }
+  ._post_root {
+    color: #444;
+    max-width: 768px;
+    margin-left: auto;
+    margin-right: auto;
+    text-align: center;
+  }
+  ._post_root ._title {
+    margin: 40px;
+  }
+  /* Excerpt under the post title, as in the original post.ejs
+     (`<span class='monospace'><%- page.excerpt %></span>`).
+     Shown only on the post page, never on the home page.
+     14px, so it is visibly smaller than the 16px body text —
+     its only distinction was previously the font family. */
+  .post-excerpt {
+    display: block;
+    margin-top: 12px;
+    font-size: 14px;
+  }
+  ._post_root h1,
+  ._post_root h2,
+  ._post_root h3 {
+    margin-top: 40px;
+  }
+  ._post_root h4 {
+    margin-top: 32px;
+  }
+  ._post_root h1,
+  ._post_root h2,
+  ._post_root h3,
+  ._post_root h4,
+  ._post_root h5,
+  ._post_root h6 {
+    max-width: var(--post-max-text-width);
+    margin-left: auto;
+    margin-right: auto;
+  }
+  ._post_root p,
+  ._post_root ul,
+  ._post_root ol {
+    max-width: var(--post-max-text-width);
+    display: inline-block;
+    /* Left-aligned, not justified: justified text with no
+       hyphens creates rivers and stretched word gaps, worst at
+       mobile widths. Body is #444 (9.7:1 on white, AAA) rather
+       than the original's #666, which read washed out over long
+       photo-essay paragraphs. Nav links and metadata stay #666. */
+    text-align: left;
+    width: auto;
+    margin-left: 20px;
+    margin-right: 20px;
+  }
+  ._post_root ._date {
+    margin-top: 20px;
+    margin-bottom: 12px;
+    /* Metadata, not body text: 13px monospace, #666 (5.74:1 on
+       white, WCAG AA). #888 was 3.54:1 and failed AA. */
+    font-size: 13px;
+    color: #666;
+  }
+  /* Layout menu — lives INSIDE the hovering <nav> at its
+     BOTTOM/END (after the tags), post pages only (BaseLayout
+     renders it only when it gets layout + slug). A HOVER menu,
+     like the preview (+) toggle: only the small "layout (+)"
+     trigger shows until you hover it (desktop), focus it
+     (keyboard), or tap it (mobile — the script toggles .is-open),
+     which reveals the grid / carousel / masonry choices in a
+     dropdown panel; clicking one selects it (navigates to that
+     layout route). Closed, the choices add no height to the nav,
+     so the post content below keeps the original 40px top
+     padding and the title/excerpt start exactly as in the
+     original. Small screens: the trigger sits inline in the one
+     top nav row (floated right, after About, at least 15px with
+     a 44px tap area), on the same translucent-white
+     background as the nav items, and the panel drops below it
+     right-aligned. Large screens (≥1100px, below): the trigger sits
+     last in the left rail, right-aligned like the other nav
+     items, and the panel drops below it right-aligned. */
+  nav .layout-menu {
+    position: relative;
+    clear: both;
+    margin: 0;
+    text-align: center;
+    font-family: Menlo, Monaco, Consolas, 'Courier New', monospace;
+    font-size: 0.85em;
+  }
+  nav .layout-menu-trigger {
+    font: inherit;
+    color: #666;
+    background-color: rgba(255, 255, 255, 0.7);
+    border: none;
+    padding: 4px 12px 8px;
+    cursor: pointer;
+  }
+  nav .layout-switcher {
+    display: none;
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    top: 100%;
+    margin: 0;
+    padding: 8px 12px;
+    text-align: center;
+    white-space: nowrap;
+    background-color: rgba(255, 255, 255, 0.95);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    z-index: 10000;
+  }
+  nav .layout-menu:hover .layout-switcher,
+  nav .layout-menu:focus-within .layout-switcher,
+  nav .layout-menu.is-open .layout-switcher {
+    display: block;
+  }
+  nav .layout-switcher a {
+    margin: 0 8px;
+    padding: 0;
+    text-decoration: none;
+    color: #666;
+  }
+  nav .layout-switcher a[aria-current='page'] {
+    font-weight: bold;
+    text-decoration: none;
+  }
+  /* Carousel (the only hydrated component) */
+  .carousel {
+    max-width: 768px;
+    margin: 12px auto;
+    user-select: none;
+  }
+  .carousel-stage {
+    position: relative;
+    overflow: hidden;
+    background: #f2f2f2;
+    /* Height is fixed for the whole block, dictated by the FIRST
+       image — at full column width it is column width / first-image
+       aspect (a 4:3 first photo is 576px tall, a square first photo
+       768px tall), not the old fixed 600px. Only when that height
+       would exceed the cap does the cap narrow the frame (width =
+       cap * aspect, height = the cap), still at the first image's
+       aspect ratio. Width is DYNAMIC per slide (Carousel.tsx sets
+       it inline once hydrated: fixed height × the current slide's
+       aspect, capped at 100vw − 20px), and animates over 0.6s —
+       the same duration as the cross-fade — so the frame widens
+       or narrows gracefully on each transition instead of jumping.
+       During that animation ONLY the container resizes: the
+       slides are aspect-fill (inset: 0, object-fit: cover), so
+       each photo fills the frame at whatever width it is
+       mid-animation — no letterbox bars, and no per-slide
+       reveal/clip. (The previous reveal/clip approach sized each
+       slide to its own final width, which made the outgoing photo
+       appear to zoom in to match the destination photo.)
+       The width cap is the viewport, not the 768px text column:
+       a wider slide after a square first frame needs height ×
+       1.334 = 1024px at full-column height, wider than the column,
+       so a column cap would make widening impossible for exactly
+       that case. The frame is centred on the page (left: 50% +
+       translateX(-50%)) and the body has overflow-x: hidden, so
+       the breakout can never cause a horizontal scrollbar; on a
+       narrow phone the viewport cap binds instead. Slides use
+       object-fit: cover (aspect-fill), and with the frame sized
+       to the current slide's aspect they fill it exactly in the
+       settled state — cover and contain are pixel-identical
+       there, so no crop, no letterbox. The width/min() below is only the
+       pre-hydration fallback (first slide, first-image aspect);
+       the inline width/height from Carousel.tsx take over once
+       measured. --stage-aspect is set inline on the stage by
+       Carousel.tsx. */
+    width: min(100%, calc(min(1200px, 90vh) * var(--stage-aspect, 1.3333)));
+    margin-inline: auto;
+    max-height: min(1200px, 90vh);
+    left: 50%;
+    transform: translateX(-50%);
+    transition: width 0.6s ease;
+  }
+  .carousel-stage img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  /* Slides are stacked in the one frame and cross-fade, so
+     paging never changes the frame HEIGHT or shifts the layout
+     vertically — only the frame width animates, over the same
+     0.6s, to fit the incoming slide's aspect ratio.
+     True cross-fade: outgoing and incoming animate simultaneously
+     for 0.6s — the incoming slide sits above the outgoing one
+     (z-index), so it fades IN over the outgoing slide fading OUT,
+     never a hard cut and never a fade to a blank frame.
+     Aspect-fill: each slide is inset: 0, filling the stage
+     exactly, and its image uses object-fit: cover — only the
+     stage (container) sizing animates, nothing per-slide. In the
+     settled state the stage width is height x the active slide's
+     aspect, so the photo fills the frame exactly with no crop
+     and no letterbox; mid-transition the photo fills the frame
+     as the container resizes. */
+  .carousel-slide {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    width: 100%;
+    opacity: 0;
+    transition: opacity 0.6s ease;
+    pointer-events: none;
+    z-index: 1;
+  }
+  .carousel-slide.is-active {
+    opacity: 1;
+    pointer-events: auto;
+    z-index: 2;
+  }
+  .carousel-slide img {
+    object-fit: cover;
+    object-position: center center;
+  }
+  /* The blurred layer is a backdrop behind the sharp photo and
+     fills the whole frame (cover), as does the sharp layer now
+     (aspect-fill). In the settled state the frame matches the
+     active slide's aspect, so neither layer crops. */
+  .carousel-slide img.carousel-blur {
+    object-fit: cover;
+  }
+  .carousel-blur {
+    object-fit: cover;
+    object-position: center center;
+    filter: blur(15px);
+    transform: scale(1.1);
+  }
+  .carousel-large {
+    opacity: 0;
+    /* Match the slide cross-fade so the sharp image fades in/out
+       with its slide, instead of lagging behind it on a separate
+       1s fade. */
+    transition: opacity 0.6s ease;
+  }
+  .carousel-large.is-loaded {
+    opacity: 1;
+  }
+  /* Paging lives INSIDE the frame, overlaid on the photo — no control
+     bar below it, no thumbnail strip, nothing outside the frame.
+     Controls are hidden by default and only appear on hover / tap /
+     focus: opacity (never display:none) so they fade smoothly, and
+     pointer-events: none while hidden so they can't block swipes. */
+  .carousel-nav,
+  .carousel-dots,
+  .carousel-counter {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+  }
+  .carousel.is-controls-visible .carousel-nav,
+  .carousel.is-controls-visible .carousel-dots,
+  .carousel.is-controls-visible .carousel-counter {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .carousel-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 2;
+    /* 44px — Apple's minimum tap target (was 36px). */
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(0, 0, 0, 0.45);
+    color: #fff;
+    font-family: Menlo, Monaco, Consolas, 'Courier New', monospace;
+    font-size: 1.4em;
+    line-height: 1;
+    padding: 0 0 4px;
+    cursor: pointer;
+  }
+  .carousel-nav:hover,
+  .carousel-nav:focus-visible {
+    background: rgba(0, 0, 0, 0.7);
+  }
+  .carousel-nav--prev {
+    left: 8px;
+  }
+  .carousel-nav--next {
+    right: 8px;
+  }
+  .carousel-dots {
+    position: absolute;
+    bottom: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 2;
+    display: flex;
+    gap: 8px;
+  }
+  .carousel-dot {
+    position: relative;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: none;
+    padding: 0;
+    background: rgba(255, 255, 255, 0.5);
+    /* Thin dark edge (design fix 6) so white dots stay visible
+       on bright/white photos. */
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35),
+      0 1px 4px rgba(0, 0, 0, 0.35);
+    cursor: pointer;
+  }
+  /* 44px hit area for the 10px dot, without spreading the dots
+     apart: the ::after expands the clickable area 17px on every
+     side (10 + 17 + 17 = 44px) while the visible dot stays 10px. */
+  .carousel-dot::after {
+    content: '';
+    position: absolute;
+    inset: -17px;
+  }
+  .carousel-dot.is-active {
+    background: #fff;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.45),
+      0 1px 4px rgba(0, 0, 0, 0.4);
+  }
+  /* Counter moved to the TOP-right: at bottom-right it crowded
+     the centred dots (bottom 12px) and the 3px progress bar at
+     the bottom edge, and could overlap the dots on narrow
+     carousels. Top-right clears both. */
+  .carousel-counter {
+    position: absolute;
+    right: 8px;
+    top: 8px;
+    z-index: 2;
+    background: rgba(0, 0, 0, 0.55);
+    color: #fff;
+    font-family: Menlo, Monaco, Consolas, 'Courier New', monospace;
+    font-size: 0.8em;
+    padding: 4px 8px;
+    border-radius: 10px;
+  }
+  /* Auto-scroll progress bar — deliberately subtle: a 3px track at
+     the very bottom edge of the frame, over the photo, with a
+     translucent white fill that grows left to right over the 10s
+     until the next slide. Unlike the paging controls it does NOT
+     fade out — it is always visible while auto-scroll is active,
+     so it is apparent there is more to see and invites a tap.
+     It is hidden (unmounted) once a navigation interaction stops
+     auto-scroll. The fill width is driven by requestAnimationFrame
+     in Carousel.tsx; the track/fill have no animation of their own. */
+  .carousel-progress {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 3;
+    height: 3px;
+    /* Dark track + 1px dark top edge (design fix 6): the old
+       white fill on a translucent-white track vanished on
+       bright/white photos. Still subtle — no heavy scrim. */
+    background: rgba(0, 0, 0, 0.28);
+    box-shadow: 0 -1px 0 rgba(0, 0, 0, 0.35);
+    pointer-events: none;
+  }
+  .carousel-progress-fill {
+    height: 100%;
+    width: 0%;
+    background: rgba(255, 255, 255, 0.9);
+    box-shadow: 0 -1px 0 rgba(0, 0, 0, 0.35);
+  }
+  /* Prev/next pagination (design fix 9), restored from the
+     original post.ejs + post.css: ._pagination { margin-top:
+     20px; font-size: 0.8em } monospace, ._prev floated right
+     ("Title >" — the newer post), ._next floated left
+     ("< Title" — the older post), below the date. Flex with
+     space-between instead of floats so a lone link (newest /
+     oldest post) stays on its original side. */
+  ._pagination {
+    margin-top: 20px;
+    font-size: 0.8em;
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+  }
+  ._pagination ._prev {
+    margin-left: auto;
+    text-align: right;
+  }
+  ._pagination ._next {
+    margin-right: auto;
+    text-align: left;
+  }
+  ._pagination a {
+    color: #666;
+    text-decoration: none;
+  }
+  ._pagination a:hover {
+    text-decoration: underline;
+  }
+  /* Home covers — copied from the ORIGINAL Hexo theme
+     (themes/custom/layout/_partial/posts_list.ejs,
+     themes/custom/source/css/posts_list.css and img_loading.css):
+     the front-page post preview card, NOT a post-page hero (the
+     original post.ejs has no hero — just title, excerpt, content).
+     ._post_preview: margin 5px 10px — 10px side margins, never
+     full-width edge to edge. ._cover: background #202020,
+     min-height 200px, max-height 493px, max-width 748px,
+     overflow hidden, width 100%. ._placeholder: padding-bottom
+     66% — a 3:2 frame. The cover image: width 100%, height auto,
+     position absolute, top 50%, transform translate(0%,-50%) —
+     the photo FILLS the width of the frame, vertically centred,
+     excess top/bottom cropped by overflow: hidden. NO letterbox
+     bars, NO blurred extension filling gaps — the photo itself
+     fills the space. This is the one place where filling (with
+     top/bottom cropping) is what the original does, overriding
+     the general no-crop rule that still applies to photos inside
+     posts. Loaded preview image opacity 0.5
+     (._post_preview ._img-container img.loaded), title overlaid
+     centred on top in #DDD. */
+  .post-cards {
+    list-style: none;
+    padding: 0;
+    /* Single column below 1920px: one cover per row (mobile
+       stays single-column, per the user 2026-12-31; at 1920px
+       and wider the list becomes 2 columns, each preview at
+       least 720px wide — see the media query after .post-list
+       below. That supersedes the old "single column at every
+       width, never a 2-column grid" note, and the brief
+       1280px/960px 2-column version from earlier 2026-12-31,
+       whose 462px columns were too small). Side margins
+       restored, as in the original
+       ._post_preview (margin: 5px 10px, on .post-card
+       below): the cards sit inset from the screen edges, NOT
+       flush edge to edge. In single-column mode the 12px gap
+       is vertical only, so it never insets the cards
+       sideways. It keeps the original mobile feel
+       (._post_preview margin 5px 10px stacked covers with
+       ~10px of white between them), snapped to the 4-point
+       grid on 2026-12-28: 12px between covers, 12px card
+       side margins. Reduced from 48px earlier that day at
+       the user's request for less spacing between covers. */
+    margin: 0;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .post-list .post-cards li {
+    margin: 0;
+  }
+  .post-card {
+    display: block;
+    text-decoration: none;
+    cursor: pointer;
+    /* Original ._post_preview margin: 5px 10px — side margins
+       snapped to the 12px 4-point gutter; vertical margin
+       removed (design fix 8) so the 12px .post-cards gap
+       alone is the true spacing between cards, not gap +
+       card/list margins double-counted. */
+    margin: 0 12px;
+  }
+  /* Whole-card link: keyboard focus must be visible, and the
+     absolutely-positioned title overlay must never swallow the click
+     — pointer-events: none lets the click pass straight to the <a>. */
+  .post-card:focus-visible {
+    outline: 2px solid #666;
+    outline-offset: 4px;
+  }
+  /* Every home cover is the SAME size: a fixed 3:2 frame
+     (._placeholder padding-bottom: 66%), copied from the original
+     ._cover — background #202020, min-height 200px, max-height
+     493px, max-width 748px, overflow hidden, width 100%.
+     The photo FILLS the frame width-first, exactly as the
+     original ._cover img does: width 100%, height auto,
+     position absolute, top 50%, transform translate(0%,-50%) —
+     vertically centred, excess top/bottom cropped by
+     overflow: hidden. No letterbox bars, no blurred extension
+     filling gaps: the photo itself fills the space. This is the
+     one place where filling (with vertical cropping) is the
+     original behaviour, overriding the general no-crop rule
+     that still applies to photos inside posts. The loaded
+     preview image is opacity 0.5 over the #202020 background
+     (original ._post_preview img.loaded), and the centred title
+     is #DDD on top, over a bottom-to-top gradient scrim (added
+     2026-12-06 for legibility on bright photos — transparent at
+     the top, rgba(0,0,0,0.65) at the bottom). The plain
+     gear card (no photo) is the only exception: it keeps its
+     solid #202020 background (design fix 9). */
+  .post-card-media {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    width: 100%;
+    max-width: 748px;
+    min-height: 200px;
+    max-height: 493px;
+    aspect-ratio: 3 / 2;
+    background: #202020;
+  }
+  .post-card-media .unveil {
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    aspect-ratio: 3 / 2;
+    max-height: none;
+    background: transparent;
+  }
+  /* Original ._cover img: width 100%, height auto, vertically
+     centred with top 50% + translate(0%,-50%). Overrides
+     UnveilImage's inset:0 / height:100% / contain, which
+     letterboxed the photo. */
+  .post-card-media .unveil img.unveil-large {
+    width: 100%;
+    height: auto;
+    top: 50%;
+    left: 0;
+    bottom: auto;
+    right: auto;
+    transform: translate(0%, -50%);
+    object-fit: none;
+  }
+  .post-card-media .unveil img.unveil-large.is-loaded {
+    /* Original: ._post_preview ._img-container img.loaded { opacity: 0.5 } */
+    opacity: 0.5;
+  }
+  .post-card-media--plain {
+    /* Same #202020 as photo covers (design fix 9) — was #333,
+       a third dark grey. */
+    background: #202020;
+  }
+  .post-card-title {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 0 36px; /* doubled from 18px — more breathing room for the title inside the cover */
+    color: #ddd; /* original ._title colour */
+    font-family: Menlo, Monaco, Consolas, 'Courier New', monospace;
+    font-size: 20px; /* 80% of the previous 1.6em (20.48px), rounded to a whole px */
+    font-weight: bold;
+    /* Scrim behind the title/excerpt: a bottom-to-top gradient,
+       transparent at the top to rgba(0,0,0,0.65) at the bottom,
+       so the 14px #ddd excerpt stays legible on bright/snow
+       photos. On dark photos it is barely visible — the original
+       look is kept. The photo itself is not lightened further
+       (already 0.5 opacity over #202020). */
+    background: linear-gradient(
+      to top,
+      rgba(0, 0, 0, 0.65),
+      rgba(0, 0, 0, 0) 55%
+    );
+    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.5);
+    pointer-events: none;
+  }
+  /* Excerpt under the centred title on the home cover cards, as in the
+     original posts_list.ejs (title, <br>, <small class='_excerpt'>,
+     colour #DDD). Small monospace, not bold. Only rendered when the
+     post has an excerpt in frontmatter. */
+  .post-card-excerpt {
+    display: block;
+    margin-top: 8px;
+    font-size: 14px;
+    font-weight: normal;
+    color: #ddd;
+  }
+  .post-list {
+    max-width: 768px;
+    /* Tight margin around the covers, matching the original
+       mobile stack, on the 4-point grid: 12px above/below
+       the list (reduced from 48px/64px on 2026-12-28, on top
+       of ._content's 40px top/bottom padding, so there is
+       still a modest offset under the fixed nav), and 12px
+       between cards (the .post-cards gap). Covers are NOT
+       edge to edge: each card has 12px side margins
+       (.post-card margin: 0 12px) on top of the body's 8px
+       side padding, preserving the previous 20px total
+       screen inset. */
+    margin: 12px auto 12px;
+    padding: 0;
+    text-align: center;
+  }
+  .post-list ul {
+    list-style: none;
+    padding: 0;
+  }
+  .post-list li {
+    /* 0, not 18px (design fix 8): the 12px .post-cards gap alone
+       sets the spacing between cover cards. */
+    margin: 0;
+  }
+  /* Wide desktop (2026-12-31): post previews go 2 columns at
+     1920px and wider, each preview at least 720px wide (the
+     user's minimum; the brief 1280px version earlier that
+     day had 462px columns, too small). Below 1920px, single
+     column as above — covers there are up to ~744px wide in
+     the 768px container, already meeting the large-preview
+     feel. Only pages with a post list (home, tag pages)
+     widen — post pages and other content stay max-width
+     768px. Container is capped at 1476px =
+     720 + 720 + 12 gap + 12 outer padding each side, so
+     columns stay exactly 720px and extra viewport width
+     becomes centring margin, never unbounded columns.
+     Geometry at exactly 1920px: body side padding is 8px,
+     so the 1476px container centres with its left edge at
+     8 + (1904 - 1476) / 2 = 222px from the viewport edge;
+     the 12px list padding puts the first card at 234px.
+     The left-rail nav (>=1100px) is 12.5% wide = 240px at
+     this width, starting at the body's 8px padding edge, so
+     its box spans 8px..248px, but its right-aligned text
+     ends at 228px after its 12px ul margin and 8px link
+     padding — the first card is clear of the rail text by
+     6px, and clearance only grows as the viewport widens
+     (card left edge moves at 50% of viewport width, rail
+     text at 12.5%). The rail's translucent item background
+     extends to 236px, a 2px horizontal overlap with the
+     card edge at exactly 1920px, with no text overlap.
+     Column width is (1476 - 12 - 12 - 12) / 2 = 720px, so
+     a 3:2 cover is 480px tall — inside the 200px min /
+     493px max frame (480 < 493, no distortion; cover
+     max-width 748px also clears 720px), and plain (gear)
+     and excerpt-less cards keep the same uniform frame.
+     All values on the 4-point grid. */
+  @media (min-width: 1920px) {
+    ._content:has(.post-list) {
+      max-width: 1476px;
+    }
+    .post-list {
+      max-width: 1476px;
+      /* 12px outer gutter, replacing the per-card side
+         margins removed below so the inter-column gutter is
+         a true 12px (the grid gap alone), not gap + margins
+         double-counted. border-box so the padding sits
+         inside the 1476px container. Outer inset at 1920px:
+         222px to the container edge + 12px padding = 234px
+         to the first card. */
+      box-sizing: border-box;
+      padding: 0 12px;
+    }
+    .post-cards {
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .post-card {
+      margin: 0;
+    }
+  }
+</style>

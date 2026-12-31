@@ -1,0 +1,144 @@
+---
+// PostPage.astro — shared rendering for a year-in-review post.
+//
+// layout comes from frontmatter (`mediaLayout: grid | carousel | masonry`,
+// default grid) or is forced by the /carousel/ and /masonry/ variant routes,
+// which show the SAME post with the layout forced — for comparing layouts.
+//
+// All three layouts render INLINE, at the exact spot in the prose where
+// each image block originally appears — same as grid mode. There is no
+// top-of-post gallery any more (that put every photo above the text, which
+// on mobile meant scrolling past all the photos before reading anything).
+//
+//   grid:     prose + inline UnveilImage / PhotoGrid, exactly as converted
+//             — faithful to the original Hexo placement. No JS.
+//   carousel: same prose, same spots. Each {% photo_grid %} block becomes
+//             a carousel of just that block's images, in place
+//             (PhotoGridCarousel). A lone {% img_unveil %} stays a plain
+//             UnveilImage — a 1-slide carousel with prev/next and a
+//             "1 / 1" counter would be over-chromed for a single photo.
+//             Each block carousel is a React island (client:visible).
+//   masonry:  same prose, same spots. Each {% photo_grid %} block becomes
+//             a masonry layout of just that block's images, in place
+//             (PhotoGridMasonry). Lone images stay plain UnveilImages.
+//             No JS.
+//
+// The components are supplied to the MDX content via the `components`
+// prop, which is what lets the layout swap PhotoGrid's rendering without
+// touching the generated .mdx files. A locally-imported MDX component
+// would win over the `components` prop and could not be swapped.
+import BaseLayout from './BaseLayout.astro';
+import UnveilImage from '../components/UnveilImage.astro';
+import PhotoGrid from '../components/PhotoGrid.astro';
+import PhotoGridCarousel from '../components/PhotoGridCarousel.astro';
+import PhotoGridMasonry from '../components/PhotoGridMasonry.astro';
+import VideoUnveil from '../components/VideoUnveil.astro';
+import Pullquote from '../components/Pullquote.astro';
+import { getCollection, type CollectionEntry } from 'astro:content';
+
+interface Props {
+  entry: CollectionEntry<'posts'>;
+  Content: any;
+  layout: 'grid' | 'carousel' | 'masonry';
+}
+
+const { entry, Content, layout } = Astro.props;
+const { title, date, excerpt, tags } = entry.data;
+const slug = entry.id.replace(/\.mdx$/, '');
+// No hero cover on post pages — the original Hexo post.ejs is just
+// title, excerpt, then content. The cover photo only appears on the
+// front-page post preview card (see index.astro / BaseLayout).
+
+function formatDate(d: string): string {
+  const dt = new Date(d.replace(' ', 'T'));
+  const months = [
+    'January', 'February', 'March', 'April', 'May', 'June',
+    'July', 'August', 'September', 'October', 'November', 'December',
+  ];
+  const day = dt.getDate();
+  const ord = day % 10 === 1 && day !== 11 ? 'st'
+    : day % 10 === 2 && day !== 12 ? 'nd'
+    : day % 10 === 3 && day !== 13 ? 'rd' : 'th';
+  return `${months[dt.getMonth()]} ${day}${ord}, ${dt.getFullYear()}`;
+}
+
+// Which component renders each MDX tag, per layout. UnveilImage (a lone
+// photo) and VideoUnveil are the same in every layout; only PhotoGrid
+// changes — grid keeps the original colspan/rowspan grid, carousel and
+// masonry re-render that one block in place.
+// Prev/next pagination (design fix 9), as in the original
+// post.ejs: below the date, monospace, ._prev floated right
+// ("Title >") and ._next floated left ("< Title"). In Hexo's
+// newest-first post list, page.prev is the NEWER post and
+// page.next the OLDER one — hence prev on the right with ">".
+// DOM order here is next-then-prev so flex space-between puts
+// older left / newer right (and a lone link keeps its side);
+// the visual wording/order matches the original floats.
+const allPosts = (await getCollection('posts')).sort((a, b) =>
+  b.data.date.localeCompare(a.data.date),
+);
+const postIndex = allPosts.findIndex(
+  (p) => p.id.replace(/\.mdx$/, '') === slug,
+);
+const newerPost = postIndex > 0 ? allPosts[postIndex - 1] : undefined;
+const olderPost =
+  postIndex >= 0 && postIndex < allPosts.length - 1
+    ? allPosts[postIndex + 1]
+    : undefined;
+const slugOf = (p: CollectionEntry<'posts'>) => p.id.replace(/\.mdx$/, '');
+
+const components = {
+  UnveilImage,
+  VideoUnveil,
+  Pullquote,
+  PhotoGrid:
+    layout === 'carousel'
+      ? PhotoGridCarousel
+      : layout === 'masonry'
+        ? PhotoGridMasonry
+        : PhotoGrid,
+};
+---
+
+<BaseLayout title={title} tags={tags} layout={layout} slug={slug}>
+  <article class="_post_root">
+    {
+      /* No hero: title at the top, then the excerpt, then content
+         — as in the original post.ejs (title, excerpt, page.more).
+         No cover photo here. The excerpt shows here and on the
+         home cover cards. The layout switcher lives in the
+         hovering nav (BaseLayout, layout + slug props above),
+         not here — so the post content starts exactly as in the
+         original, with no extra bar above the title. */
+      <div class="_title">
+        <h1>{title}</h1>
+        {excerpt && <span class="monospace post-excerpt" set:html={excerpt} />}
+      </div>
+    }
+
+    <Content components={components} />
+
+    <div class="text-center monospace _date">{formatDate(date)}</div>
+
+    {
+      (newerPost || olderPost) && (
+        <div class="_pagination monospace">
+          {olderPost && (
+            <span class="_next">
+              <a href={`/${slugOf(olderPost)}/`}>
+                &lt; {olderPost.data.title}
+              </a>
+            </span>
+          )}
+          {newerPost && (
+            <span class="_prev">
+              <a href={`/${slugOf(newerPost)}/`}>
+                {newerPost.data.title} &gt;
+              </a>
+            </span>
+          )}
+        </div>
+      )
+    }
+  </article>
+</BaseLayout>

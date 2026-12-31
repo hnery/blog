@@ -1,0 +1,71 @@
+---
+// PhotoGrid.astro — replacement for Hexo's {% photo_grid %} ... {% endphoto_grid %}.
+//
+// Original rendered a <table>: rows split by newline, cells split by '|',
+// each cell "FILENAME COLSPAN ROWSPAN" (colspan/rowspan optional, default 1).
+// This keeps exactly those semantics — colspan/rowspan per cell — but with
+// modern CSS grid instead of a table, and UnveilImage per cell.
+// Column count = the widest row (sum of colspans), so a "3" cell spans the
+// full width of a 3-column grid and a "2" cell spans 2 of 2, as before.
+// Gutters keep the original feel: the old table used 5px white cell borders.
+import UnveilImage from './UnveilImage.astro';
+
+export interface GridCell {
+  file: string;
+  colspan?: number;
+  rowspan?: number;
+}
+
+interface Props {
+  post: string;
+  rows: GridCell[][];
+}
+
+const { post, rows } = Astro.props;
+const columns = Math.max(...rows.map((r) => r.reduce((n, c) => n + (c.colspan ?? 1), 0)));
+---
+
+<div class="photo-grid" style={`--cols: ${columns};`} role="group">
+  {
+    rows.flatMap((row) =>
+      row.map((cell) => (
+        <div
+          class="photo-grid-cell"
+          style={`grid-column: span ${cell.colspan ?? 1}; grid-row: span ${cell.rowspan ?? 1};`}
+        >
+          <UnveilImage post={post} file={cell.file} />
+        </div>
+      )),
+    )
+  }
+</div>
+
+<style>
+  .photo-grid {
+    display: grid;
+    grid-template-columns: repeat(var(--cols), 1fr);
+    gap: 12px; /* 4-point grid gutter (was 10px, the old table's 5px borders each side) */
+    margin: 12px 4px;
+    /* Mixed-aspect rows top-align at each cell's own natural
+       height instead of stretching every cell to the row height.
+       Blue Mountain (2016) is the case: a 4:3 landscape
+       (1152×864, 280px tall at column width) next to a 3:4
+       portrait (864×1152, 499px tall). Stretched, the row was
+       499px tall and the landscape photo letterboxed inside it
+       with ~109px grey bars top and bottom. Now each photo shows
+       in full at its own aspect, side by side, tops aligned —
+       no crop, no grey bars. */
+    align-items: start;
+  }
+  .photo-grid-cell {
+    min-width: 0;
+  }
+  /* UnveilImage already has its own margins; neutralise them inside a grid.
+     Cells are NOT stretched to the row height (see above): the figure
+     sizes to its own photo aspect, so a shorter photo in a mixed row
+     keeps its natural height instead of letterboxing in a tall frame. */
+  .photo-grid-cell :global(.unveil) {
+    margin: 0;
+    height: auto;
+  }
+</style>

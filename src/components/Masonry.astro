@@ -1,0 +1,50 @@
+---
+// Masonry.astro — one of the three media layouts (no JS shipped).
+// Takes one photo_grid block's files (in document order) and lays them
+// out in CSS columns; each item keeps its real aspect ratio via
+// UnveilImage. Used inline by PhotoGridMasonry.astro, at the block's
+// original spot in the prose — never as a whole-post gallery.
+// No image is ever cropped in masonry: UnveilImage uses
+// object-fit: contain, so every photo shows in full — portrait,
+// square and landscape alike, letterboxed if the column makes the
+// frame a different shape — never cover-cropped.
+import UnveilImage from './UnveilImage.astro';
+
+interface Props {
+  post: string;
+  files: string[];
+  columns?: number;
+}
+
+const { post, files, columns = 2 } = Astro.props;
+---
+
+<div class="masonry" style={`--masonry-cols: ${columns};`}>
+  {
+    files.map((file) => (
+      <div class="masonry-item">
+        <UnveilImage post={post} file={file} />
+      </div>
+    ))
+  }
+</div>
+
+<style>
+  .masonry {
+    column-count: var(--masonry-cols);
+    column-gap: 12px;
+    margin: 12px 4px;
+  }
+  .masonry-item {
+    break-inside: avoid;
+    margin-bottom: 12px;
+  }
+  .masonry-item :global(.unveil) {
+    margin: 0;
+  }
+  @media (max-width: 560px) {
+    .masonry {
+      column-count: 1;
+    }
+  }
+</style>

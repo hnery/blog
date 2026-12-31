@@ -1,0 +1,27 @@
+---
+// VideoUnveil.astro — replacement for Hexo's {% video_unveil SRC IMG %}.
+// Not used in 2016/2017 (no video_unveil tags there), included so the
+// converter has somewhere to send it if it appears in a later post.
+interface Props {
+  src: string;
+  poster: string;
+}
+const { src, poster } = Astro.props;
+const ext = src.split('.').pop();
+---
+
+<div class="video-unveil">
+  <video autoplay loop muted playsinline poster={poster}>
+    <source src={src} type={`video/${ext}`} />
+  </video>
+</div>
+
+<style>
+  .video-unveil {
+    margin: 0 12px 12px;
+  }
+  .video-unveil video {
+    width: 100%;
+    display: block;
+  }
+</style>

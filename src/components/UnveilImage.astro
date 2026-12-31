@@ -1,0 +1,157 @@
+---
+// UnveilImage.astro — the modern replacement for Hexo's {% img_unveil %}.
+//
+// Original (themes/custom/scripts/custom_plugins.js + js/main.js):
+//   <div class="_img-container" data-large="large/X" data-small="small/X">
+//   jQuery unveil on scroll -> load tiny small/ image first, blur it 15px
+//   as a placeholder, set aspect-ratio padding from its natural size,
+//   then load large/ and fade it in, removing the small one.
+//
+// Now, no jQuery, no unveil.js, and no small/ folder:
+//   * The blur placeholder is GENERATED at build time from the large
+//     image only (getPlaceholder in src/lib/images.ts): getImage
+//     resizes the large source to 20px wide as a low-quality WebP.
+//     It is rendered immediately, stretched to fill and blurred 15px
+//     — the same blur-fast placeholder, with no hand-made twin file.
+//     If it cannot be generated for a photo, the figure falls back
+//     to its plain #f2f2f2 background instead of failing the build.
+//   * The aspect ratio comes from the large image's real metadata at build
+//     time (via import.meta.glob in src/lib/images.ts), so there is no
+//     layout shift while anything loads.
+//   * The image is native lazy-loaded (loading="lazy",
+//     decoding="async") and Astro's <Image> generates responsive widths.
+//   * A tiny inline onload handler fades the large image in and hides the
+//     blur layer. No JS bundle is shipped for grid/masonry pages.
+//   * <noscript> shows the large image directly.
+//
+// Props: post — post slug, also the image folder (e.g. "2016")
+//        file — filename, e.g. "vancouver_fog.jpg"
+//        alt  — optional alt text (defaults to a prettified
+//               filename, never the raw filename — design fix 9)
+//
+// The blur is the build-time-generated 20px placeholder (see
+// getPlaceholder in src/lib/images.ts), blurred 15px, and it is
+// hidden once the large image loads — the original behaviour.
+// There is no permanent blurred-backdrop fill: home covers fill
+// their 3:2 frame the original way instead (width-first, vertically
+// centred, excess cropped by overflow — see BaseLayout's
+// .post-card-media rules), and post pages have no hero at all.
+import { Image } from 'astro:assets';
+import { resolveImage, getPlaceholder } from '../lib/images';
+
+interface Props {
+  post: string;
+  file: string;
+  alt?: string;
+}
+
+const { post, file } = Astro.props;
+// Alt text (design fix 9): never the raw filename
+// ("vancouver_fog.jpg"). Prettify it — strip the extension,
+// underscores/hyphens to spaces, capitalise the first letter
+// ("Vancouver fog"). An explicit alt prop (e.g. alt="" for
+// decorative home/tag covers, whose link is aria-labelled)
+// always wins.
+const prettified = file
+  .replace(/\.[^.]+$/, '')
+  .replace(/[_-]+/g, ' ')
+  .trim();
+const alt =
+  Astro.props.alt ??
+  (prettified
+    ? prettified.charAt(0).toUpperCase() + prettified.slice(1)
+    : 'Photo');
+const { large, width, height } = resolveImage(post, file);
+// Generated at build time from the large image only — no small/ file.
+const blur = await getPlaceholder(large);
+const onload =
+  "this.classList.add('is-loaded'); const b=this.parentElement.querySelector('.unveil-blur'); if(b) b.classList.add('is-hidden');";
+// Portrait shots get a height cap regardless of where they appear —
+// single or grid cell. See the .unveil--portrait rules below.
+const isPortrait = height > width;
+---
+
+<figure
+  class={`unveil${isPortrait ? ' unveil--portrait' : ''}`}
+  style={`--ar: ${width} / ${height};`}
+  data-file={file}
+>
+  {blur && (
+    <img
+      class="unveil-blur"
+      src={blur.src}
+      width={blur.width}
+      height={blur.height}
+      alt=""
+      aria-hidden="true"
+    />
+  )}
+  <Image
+    class="unveil-large"
+    src={large}
+    alt={alt}
+    widths={[640, 768, 1152]}
+    sizes="(max-width: 768px) 100vw, 788px"
+    loading="lazy"
+    decoding="async"
+    onload={onload}
+  />
+  <noscript>
+    <img class="unveil-large is-loaded" src={large.src} alt={alt} />
+  </noscript>
+</figure>
+
+<style>
+  .unveil {
+    position: relative;
+    overflow: hidden;
+    margin: 0 12px 12px;
+    aspect-ratio: var(--ar);
+    background: #f2f2f2;
+  }
+  .unveil img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  /* Portrait shots, anywhere: cap the height at 600px — the original
+     Hexo cap, restored — and letterbox with object-fit: contain
+     instead of cropping. The aspect ratio still sets the height below
+     the cap, so landscape and small portraits are untouched.
+     (All images use contain now, not just portraits — see below.) */
+  .unveil--portrait {
+    max-height: 600px;
+  }
+  .unveil--portrait img {
+    object-fit: contain;
+  }
+  /* No photo is ever cropped anywhere: both layers use
+     object-fit: contain (centred), never cover. The figure's
+     aspect-ratio already matches the photo, so contain normally
+     fills it exactly; where the portrait 600px cap makes the
+     figure a different shape, the photo letterboxes inside
+     instead of being cropped. Grid cells size to their own photo
+     aspect (align-items: start in PhotoGrid), so mixed-aspect
+     rows no longer letterbox. */
+  .unveil-blur {
+    object-fit: contain;
+    object-position: center center;
+    filter: blur(15px);
+    transform: scale(1.1); /* hide the blurred edges */
+    transition: opacity 0.3s ease;
+  }
+  .unveil-blur.is-hidden {
+    opacity: 0;
+  }
+  .unveil-large {
+    object-fit: contain;
+    object-position: center center;
+    opacity: 0;
+    transition: opacity 1s ease;
+  }
+  .unveil-large.is-loaded {
+    opacity: 1;
+  }
+</style>
