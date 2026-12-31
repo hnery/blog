@@ -605,6 +605,10 @@ const showLayoutSwitcher = import.meta.env.DEV && layout && slug;
   .tag-chip,
   .month-chip,
   nav ._tag a {
+    /* All nav elements are monospace (2026-12-31): explicit stack
+       here — archives chips previously relied on the browser's
+       default <code> font, nav tags on inheriting from <nav>. */
+    font-family: Menlo, Monaco, Consolas, 'Courier New', monospace;
     display: inline-block;
     background: rgba(200, 16, 46, 0.08);
     color: #c8102e;
@@ -645,6 +649,9 @@ const showLayoutSwitcher = import.meta.env.DEV && layout && slug;
   /* Back link sits at the BOTTOM of tag/month detail, after the
      cards (2026-12-31; was above them). */
   .tag-page-back {
+    /* Nav element — monospace like all nav (2026-12-31); was
+       inheriting the sans body font. */
+    font-family: Menlo, Monaco, Consolas, 'Courier New', monospace;
     text-align: center;
     margin: 20px 0 0;
   }
@@ -717,6 +724,7 @@ const showLayoutSwitcher = import.meta.env.DEV && layout && slug;
     padding: 0 20px;
     /* Metadata, not body text: 13px monospace, #666 (5.74:1 on
        white, WCAG AA). #888 was 3.54:1 and failed AA. */
+    font-family: Menlo, Monaco, Consolas, 'Courier New', monospace;
     font-size: 13px;
     color: #666;
   }
@@ -1043,6 +1051,7 @@ const showLayoutSwitcher = import.meta.env.DEV && layout && slug;
     max-width: var(--post-max-text-width);
     margin: 20px auto 0;
     padding: 0 20px;
+    font-family: Menlo, Monaco, Consolas, 'Courier New', monospace;
     font-size: 0.8em;
     display: flex;
     justify-content: space-between;
