@@ -47,4 +47,12 @@ const { post, files, columns = 2 } = Astro.props;
       column-count: 1;
     }
   }
+  /* Mobile: 12px side inset aligning with covers/single
+     photos (body padding is 0 below 1100px). */
+  @media (max-width: 1099px) {
+    .photo-grid, .masonry {
+      margin-left: 12px;
+      margin-right: 12px;
+    }
+  }
 </style>

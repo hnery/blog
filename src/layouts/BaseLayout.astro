@@ -705,6 +705,9 @@ const showLayoutSwitcher = import.meta.env.DEV && layout && slug;
     font-size: 16px;
   }
   ._post_root ._date {
+    /* Clear floated pullquotes (Peter Luger restaurant info) so
+       the footer always sits BELOW post content, never beside it. */
+    clear: both;
     margin-top: 20px;
     margin-bottom: 12px;
     /* Metadata, not body text: 13px monospace, #666 (5.74:1 on
@@ -1025,6 +1028,7 @@ const showLayoutSwitcher = import.meta.env.DEV && layout && slug;
      space-between instead of floats so a lone link (newest /
      oldest post) stays on its original side. */
   ._pagination {
+    clear: both;
     margin-top: 20px;
     font-size: 0.8em;
     display: flex;
@@ -1307,6 +1311,55 @@ const showLayoutSwitcher = import.meta.env.DEV && layout && slug;
     }
     .post-card {
       margin: 0;
+    }
+  }
+
+  /* Mobile layout alignment (2026-12-31, vs preview Space):
+     - Body side padding drops to 0 below 1100px so the cover
+       inset is a true 12px (card margin alone), not 8+12=20px.
+       Desktop keeps body padding 0 8px (rail/column geometry).
+     - Fixed nav is pinned left:0/right:0 width:auto (was
+       width:100% offset by the body padding, so nav item
+       backgrounds peeked past the column into the gutter and
+       off the right edge). Ul margins 0 12px align nav item
+       backgrounds exactly with the cover edges (12px inset).
+     - Nav links are inline-block (padding counts in height):
+       li margin-top 12 + link 25.6 line + 16 padding = nav
+       bottom at ~54px. Content padding-top 64 + post-list
+       margin 12 puts the first cover at 76px — a clear ~22px
+       gap under the nav at scroll 0, no overlap.
+     - Content padding-bottom 96px leaves room so the floating
+       tags(+) (fixed left:12 bottom:12, aligned to column)
+       never crowds the last element when scrolled to bottom. */
+  @media (max-width: 1099px) {
+    body {
+      padding: 0;
+    }
+    nav {
+      left: 0;
+      right: 0;
+      width: auto;
+    }
+    nav ul {
+      margin-left: 12px;
+      margin-right: 12px;
+    }
+    nav li a {
+      display: inline-block;
+    }
+    nav ._tags {
+      left: 12px;
+      bottom: 12px;
+    }
+    nav ._tags > li {
+      margin: 0;
+    }
+    ._content {
+      padding-top: 64px;
+      padding-bottom: 96px;
+    }
+    ._post_root ._title {
+      margin: 24px 20px 40px;
     }
   }
 </style>

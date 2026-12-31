@@ -775,3 +775,18 @@ rendered at intrinsic variant size centred in the 3:2 frame.
 Fix: .post-card-media figure.unveil selectors (higher
 specificity regardless of order) and object-fit:cover on both
 cover layers. In-body photos keep contain/no-crop.
+
+## Mobile layout alignment (2026-12-31)
+
+Below 1100px: body side padding 0 (cover inset true 12px, was
+8+12=20px); fixed nav pinned left/right 0 width auto with ul
+margins 0 12px so nav item backgrounds align with cover edges
+and don't peek into gutters (was width:100% offset by body
+padding); nav links inline-block, content padding-top 64px
+(first cover at 76px, ~22px clear under ~54px nav bottom);
+content padding-bottom 96px so floating tags(+) (left/bottom
+12px) doesn't crowd the last element. PhotoGrid/Masonry side
+margins 12px on mobile. Pullquote (Peter Luger restaurant
+info) right-aligned, right edge at prose 20px padding; post
+footer date + prev/next clear floats, always below content.
+Desktop unchanged.
