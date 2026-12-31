@@ -126,14 +126,14 @@ const components = {
           {olderPost && (
             <span class="_next">
               <a href={`/${slugOf(olderPost)}/`}>
-                &lt; {olderPost.data.title}
+                &lt;&nbsp;{olderPost.data.title}
               </a>
             </span>
           )}
           {newerPost && (
             <span class="_prev">
               <a href={`/${slugOf(newerPost)}/`}>
-                {newerPost.data.title} &gt;
+                {newerPost.data.title}&nbsp;&gt;
               </a>
             </span>
           )}

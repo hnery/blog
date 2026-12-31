@@ -806,3 +806,17 @@ ul margin 12 = 24px), gap 8px, li background transparent,
 trigger translucent-white rounded chip padding 4px 8px
 min-height 32px; expanded tag chips keep translucent red
 4px 8px. Desktop rail unchanged.
+
+## Footer width + dark mode (2026-12-31)
+
+Prev/next footer links each max-width 44% (flex 0 1 44%), gap
+24px; arrows bound to adjacent word with &nbsp; so < / > never
+wraps alone. Dark mode via prefers-color-scheme (system only,
+no toggle, preview tokens): CSS variables on :root, light values
+unchanged (#444 on white, translucent red tags, #f2f2f2 faint);
+dark --bg #171717, --ink #b5b5b5, --ink-strong #e2e2e2,
+--muted/--month #a8a8a8, --nav-chip rgba(23,23,23,0.78),
+--tag-bg rgba(255,122,122,0.14), --tag #ff7a7a,
+--month-bg rgba(168,168,168,0.14), --faint #242424,
+--focus #b5b5b5; color-scheme: light dark. Cover frame/scrim
+and carousel over-photo controls unchanged in both schemes.
