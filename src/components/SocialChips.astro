@@ -1,11 +1,12 @@
 ---
-// SocialChips.astro — icon-only social buttons (resume top,
-// locked 2026-12-31): no visible handle text, brand colours —
-// Instagram gradient, Threads black/white adaptive to scheme,
-// LinkedIn #0A66C2. Accessible names carry platform + handle.
-// Threads uses the accurate Simple Icons (CC0) filled glyph;
-// other icons are simple inline SVG in the official style.
-// Visible buttons 16x16, transparent 44px tap area.
+// SocialChips.astro — icon-only social buttons (resume top):
+// official brand assets only, no hand-drawn glyphs.
+// Instagram: official gradient glyph PNG (64px, data URI).
+// LinkedIn: official In-Bug PNG (data URI).
+// Threads: official logo SVG path, fill currentColor,
+// black in light mode / white in dark.
+// Visible 16px, transparent 44px tap area. Accessible names
+// carry platform + handle; no visible handle text.
 const links = [
   {
     href: 'https://instagram.com/hnerylnug',
@@ -26,6 +27,10 @@ const links = [
     icon: 'linkedin',
   },
 ];
+const instagramSrc =
+  'data:image/png;base64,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';
+const linkedinSrc =
+  'data:image/png;base64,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';
 ---
 
 <div class="social-chips">
@@ -40,21 +45,15 @@ const links = [
         title={link.title}
       >
         {link.icon === 'instagram' && (
-          <svg viewBox="0 0 24 24" width="10" height="10" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2">
-            <rect x="2.5" y="2.5" width="19" height="19" rx="5.5" />
-            <circle cx="12" cy="12" r="4.25" />
-            <circle cx="17.4" cy="6.6" r="0.6" fill="currentColor" stroke="none" />
-          </svg>
+          <img src={instagramSrc} width="16" height="16" alt="" aria-hidden="true" />
         )}
         {link.icon === 'threads' && (
-          <svg viewBox="0 0 24 24" width="10" height="10" aria-hidden="true" fill="currentColor">
-            <path d="M12.186 24h-.007c-3.581-.024-6.334-1.205-8.184-3.509C2.35 18.44 1.5 15.586 1.472 12.01v-.017c.03-3.579.879-6.43 2.525-8.482C5.845 1.205 8.6.024 12.18 0h.014c2.746.02 5.043.725 6.826 2.098 1.677 1.29 2.858 3.13 3.509 5.467l-2.04.569c-1.104-3.96-3.898-5.984-8.304-6.015-2.91.022-5.11.936-6.54 2.717C4.307 6.504 3.616 8.914 3.589 12c.027 3.086.718 5.496 2.057 7.164 1.43 1.783 3.631 2.698 6.54 2.717 2.623-.02 4.358-.631 5.8-2.045 1.647-1.613 1.618-3.593 1.09-4.798-.31-.71-.873-1.3-1.634-1.75-.192 1.352-.622 2.446-1.284 3.272-.886 1.102-2.14 1.704-3.73 1.79-1.202.065-2.361-.218-3.259-.801-1.063-.689-1.685-1.74-1.752-2.964-.065-1.19.408-2.285 1.33-3.082.88-.76 2.119-1.207 3.583-1.291a13.853 13.853 0 0 1 3.02.142c-.126-.742-.375-1.332-.75-1.757-.513-.586-1.308-.883-2.359-.89h-.029c-.844 0-1.992.232-2.721 1.32L7.734 7.847c.98-1.454 2.568-2.256 4.478-2.256h.044c3.194.02 5.097 1.975 5.287 5.388.108.046.216.094.321.142 1.49.7 2.58 1.761 3.154 3.07.797 1.82.871 4.79-1.548 7.158-1.85 1.81-4.094 2.628-7.277 2.65Zm1.003-11.69c-.242 0-.487.007-.739.021-1.836.103-2.98.946-2.916 2.143.067 1.256 1.452 1.839 2.784 1.767 1.224-.065 2.818-.543 3.086-3.71a10.5 10.5 0 0 0-2.215-.221Z" />
+          <svg viewBox="0 0 976.98 1082" width="14" height="16" aria-hidden="true" fill="currentColor">
+            <path d="M770.35,500.35c-1.35-156.85-86.39-251.37-230.02-251.37-95.87,0-176.5,43.36-218.85,112.47l92.82,64.71c24.05-37.94,57.25-69.45,118.23-69.45,68.77,0,104.34,38.28,114.5,109.42-33.2-5.08-66.4-7.79-100.61-7.79-185.65,0-273.05,84.02-273.05,195.13s87.4,179.55,216.14,179.55c141.27,0,225.62-95.19,260.18-213.09,35.91,16.26,60.64,54.2,60.64,111.12,0,152.45-175.82,235.45-324.88,235.45-219.86,0-363.5-144.32-363.5-379.08,0-287.62,190.05-471.91,445.48-471.91,171.42,0,256.11,75.21,313.7,176.16l94.86-66.4C913.31,94.5,773.4,1,563.36,1,228.65,1,1,238.48,1,583.01c0,315.06,222.91,497.99,488.51,497.99,219.52,0,441.42-128.05,441.42-347.24,0-114.5-65.72-190.39-160.58-233.41h0ZM485.44,718.85c-48.44,0-91.13-23.04-91.13-65.38,0-66.74,81.98-87.06,162.27-87.06,30.49,0,60.3,2.03,86.72,7.79-18.97,86.72-75.21,144.66-157.87,144.66h0Z" />
           </svg>
         )}
         {link.icon === 'linkedin' && (
-          <svg viewBox="0 0 24 24" width="10" height="10" aria-hidden="true" fill="currentColor">
-            <path d="M4.98 3.5a2.49 2.49 0 1 1 0 4.98 2.49 2.49 0 0 1 0-4.98ZM3 9h4v12H3zM9 9h3.8v1.7h.1c.5-1 1.8-2 3.8-2 4 0 4.8 2.6 4.8 6V21h-4v-5.5c0-1.3 0-3-1.9-3s-2.1 1.4-2.1 2.9V21H9z" />
-          </svg>
+          <img src={linkedinSrc} width="16" height="14" alt="" aria-hidden="true" />
         )}
       </a>
     ))
@@ -66,6 +65,7 @@ const links = [
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
+    align-items: center;
     gap: 12px;
     margin: 12px auto 0;
   }
@@ -77,44 +77,28 @@ const links = [
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    border-radius: 4px;
     padding: 0;
     text-decoration: none;
-    color: #fff;
   }
   /* Visible button is 16x16; transparent ::after keeps a 44px
-     tap target without growing the visible chip. */
+     tap target without growing the visible icon. */
   .social-chip::after {
     content: '';
     position: absolute;
     inset: -14px;
   }
+  .social-chip img,
   .social-chip svg {
     flex: none;
     display: block;
   }
-  .social-chip--instagram {
-    background: linear-gradient(
-      45deg,
-      #feda75,
-      #fa7e1e,
-      #d62976,
-      #962fbf,
-      #4f5bd5
-    );
-  }
   .social-chip--threads {
-    background: #000;
-    color: #fff;
+    color: #000;
   }
   @media (prefers-color-scheme: dark) {
     .social-chip--threads {
-      background: #fff;
-      color: #000;
+      color: #fff;
     }
-  }
-  .social-chip--linkedin {
-    background: #0a66c2;
   }
   .social-chip:hover {
     filter: brightness(1.08);
