@@ -870,6 +870,12 @@ const showLayoutSwitcher = import.meta.env.DEV && layout && slug;
   ._post_root .resume-intro {
     text-align: center;
     font-size: 16px;
+    margin: 16px auto 8px;
+  }
+  /* MDX wraps intro text in <p>; shared prose rule sets
+     text-align:left, which beats inheritance from the div. */
+  ._post_root .resume .resume-intro p {
+    text-align: center;
   }
   /* Element-qualified: must outrank the .resume h2 margin reset
      above, or the label spacing collapses to 0 (live bug,
@@ -879,17 +885,22 @@ const showLayoutSwitcher = import.meta.env.DEV && layout && slug;
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--muted);
-    margin-top: 48px;
-    margin-bottom: 12px;
+    margin-top: 40px;
+    margin-bottom: 16px;
   }
-  ._post_root .resume-parent {
+  ._post_root .resume h3.resume-parent {
+    font-family:
+      -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial,
+      sans-serif;
     font-size: 18px;
+    line-height: 1.4;
+    font-weight: bold;
   }
   ._post_root .resume-meta {
     font-family: Menlo, Monaco, Consolas, 'Courier New', monospace;
-    font-size: 13px;
+    font-size: 14px;
     color: var(--muted);
-    margin-top: 8px;
+    margin-top: 4px;
   }
   ._post_root .resume-teams {
     border-left: 1px solid var(--line);
@@ -897,27 +908,30 @@ const showLayoutSwitcher = import.meta.env.DEV && layout && slug;
     margin-top: 24px;
   }
   ._post_root .resume-team + .resume-team {
-    margin-top: 32px;
+    margin-top: 28px;
   }
-  ._post_root .resume-team-name {
+  ._post_root .resume h4.resume-team-name {
     /* Bold sans, not the mono heading stack: team names sit one
        level below the mono parent heading. */
     font-family:
       -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial,
       sans-serif;
     font-size: 16px;
+    line-height: 1.5;
     font-weight: bold;
     color: var(--ink-strong);
   }
   ._post_root .resume-role {
-    margin-top: 8px;
+    font-size: 15px;
+    color: var(--muted);
+    margin-top: 0;
   }
   ._post_root .resume .project-chips {
     margin-left: 16px;
   }
   ._post_root .resume-earlier {
     display: grid;
-    gap: 16px;
+    gap: 12px;
   }
   ._post_root .resume-earlier-row {
     display: grid;
@@ -932,7 +946,12 @@ const showLayoutSwitcher = import.meta.env.DEV && layout && slug;
     color: var(--muted);
   }
   ._post_root .resume-education {
-    margin-bottom: 24px;
+    margin-bottom: 0;
+  }
+  /* SF photo after resume wrapper: staging margin-top 40.
+     Specificity beats UnveilImage scoped .unveil margin. */
+  ._post_root .resume + figure.unveil {
+    margin-top: 40px;
   }
   /* Inline elements styled like the preview (2026-12-31 drift
      alignment; were browser defaults): code as a faint mono
