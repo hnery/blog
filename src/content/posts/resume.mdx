@@ -2,57 +2,104 @@
 title: "Henry Lung"
 date: "2017-01-01 21:44:34"
 tags: ["resume"]
-excerpt: "henry.lung@hotmail.com"
+excerpt: "hello@lunghenry.com"
 photos: ["sf.jpg"]
 gallery: ["sf.jpg"]
 mediaLayout: grid
 ---
 
+<div className="resume">
+  <div className="resume-intro">
+    Software engineer at Meta since 2014. Tech lead for product and
+    mobile in Instagram Labs; previously Groups.
+  </div>
 
----
-- **Software Engineer** who has used **`Objective-C`** and **`React Native`** for the last couple years
-- Able to pick up and be **effective** in any technology stack in a quick manner
+  <h2 className="resume-label">Experience</h2>
+  <h3 className="resume-parent">Software Engineer — Meta</h3>
+  <div className="resume-meta">Menlo Park · Sep 2014 – Present</div>
 
----
-## Industry Experience
-### Software Engineer
-#### **Facebook, Menlo Park CA**
-##### *Sep 2014 - Present*
-- **iOS Engineer** on the Facebook Groups product across multiple mobile applications
-- Engineering point of contact on a large set of functionalities for Groups on `iOS`
-- Coordinated between cross-functional disciplines on various projects as a Tech Lead
-- Maintained best practices and a quality codebase while scaling out the iOS team
+  <div className="resume-teams">
+    <section className="resume-team">
+      <h4 className="resume-team-name">Instagram Labs · 2024–Present</h4>
+      <div className="resume-role">Tech Lead, Product and Mobile</div>
+      <ProjectChips
+        items={[
+          { label: "TBD (ongoing)" },
+          { label: "Reels", href: "https://about.instagram.com/features/reels" },
+          {
+            label: "Instagram for TV (casting)",
+            href: "https://about.instagram.com/blog/announcements/instagram-tv-app",
+          },
+          {
+            label: "Blend",
+            href: "https://www.instagram.com/mosseri/reel/DIjbqOGqjse/",
+          },
+        ]}
+      />
+    </section>
 
-### Software Engineer Intern
-#### **Facebook, Menlo Park CA**
-##### *May 2013 - Aug 2013*
-- **iOS Engineer** on the Nearby Places product within the main Facebook application
-- Collaborated with designers to solve user experience problems and prototype ideas
-- Quickly ramped up on `Objective-C` and `iOS` to meet tight deadlines for features
+    <section className="resume-team">
+      <h4 className="resume-team-name">Groups · 2014–2024</h4>
+      <div className="resume-role">Engineering Lead, iOS and Mobile</div>
+      <ProjectChips
+        items={[
+          {
+            label: "Nicknames in Groups",
+            href: "https://techcrunch.com/2025/11/24/facebook-takes-on-reddit-with-launch-of-nicknames-for-facebook-groups/",
+          },
+          { label: "Groups You Should Join" },
+          { label: "Lightweight Groups" },
+          {
+            label: "Privacy Refresh",
+            href: "https://about.fb.com/news/2019/08/groups-privacy-settings/",
+          },
+          { label: "Mobile Performance and Redesign" },
+          {
+            label: "Group Dynamic Color",
+            href: "https://about.fb.com/news/2018/02/investment-in-community-leaders/",
+          },
+          {
+            label: "Facebook Groups App",
+            href: "https://about.fb.com/news/2014/11/introducing-the-facebook-groups-app/",
+          },
+        ]}
+      />
+    </section>
+  </div>
 
-### SDE Intern
-#### **Amazon, Seattle WA**
-##### *Jan 2013 - Apr 2013*
-- **Full-stack web developer** for a new feature within Author Central website
-- Technologies used included `Perl`, `HTML/CSS/JS`, and `Java`
+  <h2 className="resume-label">Earlier</h2>
+  <div className="resume-earlier">
+    <div className="resume-earlier-row">
+      <span className="resume-year">2014</span>
+      <span>Teaching Assistant, UBC — CPSC 310</span>
+    </div>
+    <div className="resume-earlier-row">
+      <span className="resume-year">2013</span>
+      <span>Software Engineer Intern, Facebook — Nearby Places</span>
+    </div>
+    <div className="resume-earlier-row">
+      <span className="resume-year">2013</span>
+      <span>SDE Intern, Amazon — Author Services</span>
+    </div>
+    <div className="resume-earlier-row">
+      <span className="resume-year">2011</span>
+      <span>
+        Software Developer Co-op, Research In Motion — BES Continuous
+        Integration
+      </span>
+    </div>
+    <div className="resume-earlier-row">
+      <span className="resume-year">2010</span>
+      <span>Jr. Build Engineer, SAP — Builds Operations</span>
+    </div>
+  </div>
 
----
-## Education
-### Bachelors of Science
-#### **University of British Columbia, Vancouver BC**
-##### *Sep 2008 - May 2014*
-- Majored in **Computer Science** with an Option in **Software Engineering**
-
----
-## Other
-### Undergraduate Teaching Assistant
-#### **University of British Columbia, Vancouver BC**
-#### **CPSC 310**: Introduction to Software Engineering.
-##### *Jan 2014 –May 2014*
-- Managed weekly labs and graded 7 group projects consisting of 4-5 students each
-- Held weekly office hours to assist students with their assignments and projects
-- Resolved student conflicts within groups and also provided support to groups that fell behind
-
----
+  <h2 className="resume-label">Education</h2>
+  <div className="resume-education">
+    B.Sc. Computer Science, University of British Columbia · 2014
+    <br />
+    Software Engineering option
+  </div>
+</div>
 
 <UnveilImage post="resume" file="sf.jpg" />

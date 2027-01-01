@@ -141,9 +141,15 @@ is only for the Hexo originals.
   right in monospace, as in Hexo). Its bare `https://peterluger.com/`
   line inside the pullquote renders as plain text, as in the original
   — it is not turned into a link.
-- **resume** ("Henry Lung") — a text CV (experience, education,
-  teaching), no photo grids; 1 photo (`sf.jpg`, also the cover) at
-  the bottom, as in the original. The date still appears at the
+- **resume** ("Henry Lung") — modernised 2026-12-31 (staging layout
+  D "Chips"): centred header/intro (`hello@lunghenry.com` excerpt),
+  Meta parent heading with Instagram Labs / Groups indented behind a
+  left rule, projects as grey mono chips via `<ProjectChips items=
+  {[{label, href?}]} />` (`src/components/ProjectChips.astro`,
+  supplied by PostPage like UnveilImage; linked chips ↗ + border,
+  new tab), Earlier year-column, education, no skills; 1 photo
+  (`sf.jpg`, also the cover) at the bottom. Resume CSS is scoped to
+  the `.resume` wrapper in BaseLayout. The date still appears at the
   bottom of the post body, as in the original theme.
 
 One deliberate difference from the original grid: the old table's

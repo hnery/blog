@@ -841,6 +841,92 @@ const showLayoutSwitcher = import.meta.env.DEV && layout && slug;
     margin: 0;
     padding: 0;
   }
+  /* Resume (2026-12-31, staging layout D "Chips"): scoped to the
+     .resume wrapper in resume.mdx so other posts are unchanged.
+     Centred header/intro over a left-aligned body; hierarchy is
+     spatial — "Software Engineer — Meta" parent on the body edge,
+     Instagram Labs / Groups indented 20px as sub-sections inside
+     one continuous left rule, project chip lists a further 16px
+     under each team. Section labels mono 12 uppercase muted;
+     Earlier roles a 48px mono year column. All spacing on the
+     4-point grid; tokens keep light/dark. Inner p/h elements
+     override the shared 640 column rules (the .resume wrapper IS
+     the column: 640 max, 20px side padding = paragraph edge). */
+  ._post_root .resume {
+    box-sizing: border-box;
+    max-width: var(--post-max-text-width);
+    margin: 0 auto;
+    padding: 0 20px;
+    text-align: left;
+  }
+  ._post_root .resume p,
+  ._post_root .resume h2,
+  ._post_root .resume h3,
+  ._post_root .resume h4 {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
+  ._post_root .resume-intro {
+    text-align: center;
+    font-size: 16px;
+  }
+  ._post_root .resume-label {
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top: 40px;
+    margin-bottom: 12px;
+  }
+  ._post_root .resume-parent {
+    font-size: 18px;
+  }
+  ._post_root .resume-meta {
+    font-family: Menlo, Monaco, Consolas, 'Courier New', monospace;
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+  ._post_root .resume-teams {
+    border-left: 1px solid var(--line);
+    padding-left: 20px;
+    margin-top: 20px;
+  }
+  ._post_root .resume-team + .resume-team {
+    margin-top: 24px;
+  }
+  ._post_root .resume-team-name {
+    /* Bold sans, not the mono heading stack: team names sit one
+       level below the mono parent heading. */
+    font-family:
+      -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial,
+      sans-serif;
+    font-size: 16px;
+    font-weight: bold;
+    color: var(--ink-strong);
+  }
+  ._post_root .resume-role {
+    margin-top: 4px;
+  }
+  ._post_root .resume .project-chips {
+    margin-left: 16px;
+  }
+  ._post_root .resume-earlier-row {
+    display: grid;
+    grid-template-columns: 48px 1fr;
+    margin: 8px 0;
+    font-size: 16px;
+  }
+  ._post_root .resume-year {
+    font-family: Menlo, Monaco, Consolas, 'Courier New', monospace;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--muted);
+  }
+  ._post_root .resume-education {
+    margin-bottom: 16px;
+  }
   /* Inline elements styled like the preview (2026-12-31 drift
      alignment; were browser defaults): code as a faint mono
      chip, blockquote with a left rule, hr in the line token,

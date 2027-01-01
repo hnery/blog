@@ -1,0 +1,87 @@
+---
+// ProjectChips.astro — project list as grey mono chips (resume,
+// 2026-12-31, staging layout D). Used from MDX:
+//   <ProjectChips items={[
+//     { label: 'Reels', href: 'https://…' },
+//     { label: 'TBD (ongoing)' },
+//   ]} />
+// Supplied to MDX via PostPage's `components` prop, like
+// UnveilImage/Pullquote, so the .mdx file needs no import.
+// Linked chips are distinguished from unlinked ones by a visible
+// border, stronger text and a ↗ (aria-hidden; the link's
+// aria-label carries "(opens in new tab)"), plus a hover/focus
+// wash and underline. Unlinked chips stay plain muted grey.
+// Grey, not red: red chips mean tags/navigation on this site.
+interface Chip {
+  label: string;
+  href?: string;
+}
+interface Props {
+  items: Chip[];
+}
+const { items } = Astro.props;
+---
+
+<div class="project-chips">
+  {
+    items.map((item) =>
+      item.href ? (
+        <a
+          class="project-chip project-chip--linked"
+          href={item.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`${item.label} (opens in new tab)`}
+        >
+          <span class="project-chip-label">{item.label}</span>
+          <span class="project-chip-arrow" aria-hidden="true">
+            ↗
+          </span>
+        </a>
+      ) : (
+        <span class="project-chip">{item.label}</span>
+      ),
+    )
+  }
+</div>
+
+<style>
+  .project-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .project-chip {
+    font-family: Menlo, Monaco, Consolas, 'Courier New', monospace;
+    font-size: 13px;
+    line-height: 1.4;
+    box-sizing: border-box;
+    min-height: 28px;
+    display: inline-flex;
+    align-items: center;
+    background: var(--month-bg);
+    color: var(--month);
+    /* Transparent border so linked/unlinked chips share a box. */
+    border: 1px solid transparent;
+    border-radius: 8px;
+    padding: 4px 8px;
+    text-decoration: none;
+  }
+  .project-chip--linked {
+    color: var(--ink-strong);
+    border-color: var(--muted);
+  }
+  .project-chip-arrow {
+    margin-left: 4px;
+  }
+  .project-chip--linked:hover,
+  .project-chip--linked:focus-visible {
+    background: var(--faint);
+  }
+  .project-chip--linked:hover .project-chip-label,
+  .project-chip--linked:focus-visible .project-chip-label {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+</style>
