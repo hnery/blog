@@ -944,22 +944,33 @@ const showLayoutSwitcher = import.meta.env.DEV && layout && slug;
     margin-top: 4px;
   }
   ._post_root .resume ul li {
-    display: grid;
-    grid-template-columns: 48px 1fr;
-    /* Year aligns with the first line of the role (baseline of
-       mono 13px year vs sans 16px role), not vertically centred;
-       wrapped rows keep the year on the first line. */
-    align-items: baseline;
+    /* NOT a grid: the li has three children (year strong, role
+       strong, detail text node) and grid made each a grid item,
+       dropping the dash/detail into the narrow 48px column
+       (live bug, 2026-12-31 screenshot). Hanging indent instead:
+       text flows as one line, wrapped lines align under the role
+       text at 48px, year sits in the indent on the first line. */
+    display: block;
+    box-sizing: border-box;
     margin: 0;
-    padding: 0;
+    padding: 0 0 0 48px;
+    text-indent: -48px;
     font-size: 16px;
   }
   ._post_root .resume ul li::before {
     content: none;
   }
-  /* Year is the first strong: mono muted, not bold ink. Role/company
-     strong keeps inherited sans bold ink. */
+  /* Year is the first strong: mono muted, not bold ink, in a 48px
+     inline-block so the role starts at 48px and baseline-aligns
+     with the first line. margin-right -4px cancels the markdown
+     space after the year. Role/company strong keeps inherited
+     sans bold ink. */
   ._post_root .resume ul li strong:first-of-type {
+    display: inline-block;
+    width: 48px;
+    margin-right: -4px;
+    text-indent: 0;
+    vertical-align: baseline;
     font-family: Menlo, Monaco, Consolas, 'Courier New', monospace;
     font-size: 13px;
     line-height: 1.6;
