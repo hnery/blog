@@ -11,6 +11,7 @@
 import { getVisiblePosts } from '../../../lib/posts';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import UnveilImage from '../../../components/UnveilImage.astro';
+import { getOgImage } from '../../../lib/images';
 
 export async function getStaticPaths() {
   const MONTHS = [
@@ -42,9 +43,17 @@ export async function getStaticPaths() {
 }
 
 const { year, monthName, posts } = Astro.props;
+const ogPost = posts.find((post) => post.data.photos?.[0] ?? post.data.gallery?.[0]);
+const ogImage = ogPost
+  ? await getOgImage(
+      ogPost.id.replace(/\.mdx$/, ''),
+      (ogPost.data.photos?.[0] ?? ogPost.data.gallery?.[0])!,
+      `${ogPost.data.title} cover photo`,
+    )
+  : undefined;
 ---
 
-<BaseLayout title={`${monthName} ${year}`}>
+<BaseLayout title={`${monthName} ${year}`} description={`Posts from ${monthName} ${year} on hnery.`} image={ogImage}>
   <div class="post-list">
     <p class="code-chips">
       <code class="code-chip">year = "{year}"</code>

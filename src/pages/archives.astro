@@ -7,10 +7,19 @@
 // goes to /tags/<tag>/ likewise. No posts inline here.
 import { getVisiblePosts } from '../lib/posts';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { getOgImage } from '../lib/images';
 
 const posts = (await getVisiblePosts()).sort((a, b) =>
   b.data.date.localeCompare(a.data.date),
 );
+const ogPost = posts.find((post) => post.data.photos?.[0] ?? post.data.gallery?.[0]);
+const ogImage = ogPost
+  ? await getOgImage(
+      ogPost.id.replace(/\.mdx$/, ''),
+      (ogPost.data.photos?.[0] ?? ogPost.data.gallery?.[0])!,
+      `${ogPost.data.title} cover photo`,
+    )
+  : undefined;
 
 const MONTHS = [
   'January', 'February', 'March', 'April', 'May', 'June',
@@ -34,7 +43,7 @@ for (const post of posts) {
 const tagNames = [...new Set(posts.flatMap((p) => p.data.tags))].sort();
 ---
 
-<BaseLayout title="Archives">
+<BaseLayout title="Archives" description="All posts on hnery, by tag and month." image={ogImage}>
   <div class="_archive text-center center-block">
     <h3>tags</h3>
     <p class="tag-chips">

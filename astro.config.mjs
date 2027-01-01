@@ -4,6 +4,6 @@ import react from '@astrojs/react';
 
 // https://astro.new/config
 export default defineConfig({
-  site: 'https://hnerylnug.com',
+  site: 'https://www.hnerylnug.com',
   integrations: [mdx(), react()],
 });

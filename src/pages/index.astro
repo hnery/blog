@@ -7,13 +7,22 @@
 import { getVisiblePosts } from '../lib/posts';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import UnveilImage from '../components/UnveilImage.astro';
+import { getOgImage } from '../lib/images';
 
 const posts = (await getVisiblePosts()).sort((a, b) =>
   b.data.date.localeCompare(a.data.date),
 );
+const ogPost = posts.find((post) => post.data.photos?.[0] ?? post.data.gallery?.[0]);
+const ogImage = ogPost
+  ? await getOgImage(
+      ogPost.id.replace(/\.mdx$/, ''),
+      (ogPost.data.photos?.[0] ?? ogPost.data.gallery?.[0])!,
+      `${ogPost.data.title} cover photo`,
+    )
+  : undefined;
 ---
 
-<BaseLayout title="hnery">
+<BaseLayout title="hnery" description="Photos and writing by Henry Lung." image={ogImage}>
   <div class="post-list">
     <ul class="post-cards">
       {

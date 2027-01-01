@@ -40,6 +40,7 @@ import ResumeTeams from '../components/ResumeTeams.astro';
 import SocialChips from '../components/SocialChips.astro';
 import type { CollectionEntry } from 'astro:content';
 import { getVisiblePosts } from '../lib/posts';
+import { getOgImage } from '../lib/images';
 
 interface Props {
   entry: CollectionEntry<'posts'>;
@@ -50,6 +51,30 @@ interface Props {
 const { entry, Content, layout } = Astro.props;
 const { title, date, excerpt, tags } = entry.data;
 const slug = entry.id.replace(/\.mdx$/, '');
+// Link-preview metadata: excerpt as description (HTML stripped —
+// excerpts may carry <br> for the cover card), else first prose
+// paragraph of the body. Resume's excerpt is the email address, so
+// it uses the intro line instead. Cover = photos[0] (gallery[0]
+// fallback, matching home cards), cropped 1200x630 for OG/Twitter.
+const stripHtml = (t: string) => t.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+const firstParagraph = (entry.body ?? '')
+  .split(/\n\s*\n/)
+  .map((b) => stripHtml(b.replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/[*_`#>]/g, '')))
+  .find((b) => b.length > 40 && !b.startsWith('<'));
+const metaDescription =
+  slug === 'resume'
+    ? 'Software engineer at Meta since 2014. Currently at Instagram Labs; previously Facebook Groups.'
+    : (excerpt && stripHtml(excerpt)) ||
+      (firstParagraph
+        ? firstParagraph.length > 160
+          ? `${firstParagraph.slice(0, 157).trimEnd()}…`
+          : firstParagraph
+        : 'Photos and writing by Henry Lung.');
+const coverFile = entry.data.photos?.[0] ?? entry.data.gallery?.[0];
+const ogImage = coverFile
+  ? await getOgImage(slug, coverFile, `${title} cover photo`)
+  : undefined;
+const publishedTime = new Date(date.replace(' ', 'T')).toISOString();
 // No hero cover on post pages — the original Hexo post.ejs is just
 // title, excerpt, then content. The cover photo only appears on the
 // front-page post preview card (see index.astro / BaseLayout).
@@ -109,7 +134,16 @@ const components = {
 };
 ---
 
-<BaseLayout title={title} tags={tags} layout={layout} slug={slug}>
+<BaseLayout
+  title={title}
+  tags={tags}
+  layout={layout}
+  slug={slug}
+  description={metaDescription}
+  image={ogImage}
+  ogType="article"
+  publishedTime={publishedTime}
+>
   <article class="_post_root">
     {
       /* No hero: title at the top, then the excerpt, then content

@@ -88,3 +88,24 @@ export async function getPlaceholder(
     return null;
   }
 }
+
+export interface OgImage { src: string; width: number; height: number; alt: string; }
+
+/** 1200x630 cover crop for Open Graph / Twitter cards (JPG for scraper compat). */
+export async function getOgImage(post: string, file: string, alt: string): Promise<OgImage | undefined> {
+  try {
+    const img = resolveImage(post, file);
+    const opt = await getImage({ src: img.large, width: 1200, height: 630, fit: 'cover', format: 'jpg', quality: 80 });
+    return {
+      src: opt.src,
+      // getImage won't upscale past the source width (covers are
+      // 1152px), so report the real output size, not the request.
+      width: Math.min(1200, img.width),
+      height: Math.min(630, img.height),
+      alt,
+    };
+  } catch (err) {
+    console.warn(`getOgImage: could not generate ${post}/${file}:`, err);
+    return undefined;
+  }
+}
