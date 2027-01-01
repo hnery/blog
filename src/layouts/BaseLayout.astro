@@ -946,7 +946,10 @@ const showLayoutSwitcher = import.meta.env.DEV && layout && slug;
   ._post_root .resume ul li {
     display: grid;
     grid-template-columns: 48px 1fr;
-    align-items: center;
+    /* Year aligns with the first line of the role (baseline of
+       mono 13px year vs sans 16px role), not vertically centred;
+       wrapped rows keep the year on the first line. */
+    align-items: baseline;
     margin: 0;
     padding: 0;
     font-size: 16px;
