@@ -871,12 +871,15 @@ const showLayoutSwitcher = import.meta.env.DEV && layout && slug;
     text-align: center;
     font-size: 16px;
   }
-  ._post_root .resume-label {
+  /* Element-qualified: must outrank the .resume h2 margin reset
+     above, or the label spacing collapses to 0 (live bug,
+     2026-12-31 — labels sat tight against preceding content). */
+  ._post_root .resume h2.resume-label {
     font-size: 12px;
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--muted);
-    margin-top: 40px;
+    margin-top: 48px;
     margin-bottom: 12px;
   }
   ._post_root .resume-parent {
@@ -886,15 +889,15 @@ const showLayoutSwitcher = import.meta.env.DEV && layout && slug;
     font-family: Menlo, Monaco, Consolas, 'Courier New', monospace;
     font-size: 13px;
     color: var(--muted);
-    margin-top: 4px;
+    margin-top: 8px;
   }
   ._post_root .resume-teams {
     border-left: 1px solid var(--line);
     padding-left: 20px;
-    margin-top: 20px;
+    margin-top: 24px;
   }
   ._post_root .resume-team + .resume-team {
-    margin-top: 24px;
+    margin-top: 32px;
   }
   ._post_root .resume-team-name {
     /* Bold sans, not the mono heading stack: team names sit one
@@ -907,15 +910,19 @@ const showLayoutSwitcher = import.meta.env.DEV && layout && slug;
     color: var(--ink-strong);
   }
   ._post_root .resume-role {
-    margin-top: 4px;
+    margin-top: 8px;
   }
   ._post_root .resume .project-chips {
     margin-left: 16px;
   }
+  ._post_root .resume-earlier {
+    display: grid;
+    gap: 16px;
+  }
   ._post_root .resume-earlier-row {
     display: grid;
     grid-template-columns: 48px 1fr;
-    margin: 8px 0;
+    margin: 0;
     font-size: 16px;
   }
   ._post_root .resume-year {
@@ -925,7 +932,7 @@ const showLayoutSwitcher = import.meta.env.DEV && layout && slug;
     color: var(--muted);
   }
   ._post_root .resume-education {
-    margin-bottom: 16px;
+    margin-bottom: 24px;
   }
   /* Inline elements styled like the preview (2026-12-31 drift
      alignment; were browser defaults): code as a faint mono
