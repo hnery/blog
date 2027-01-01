@@ -165,18 +165,20 @@ const isPortrait = height > width;
   .unveil-large.is-loaded {
     opacity: 1;
   }
-  /* Mobile single-photo inset 24px (2026-12-31 drift alignment
-     to preview; was 12px). Grid/masonry cells and home covers
-     override figure margins to 0 with higher specificity, so
-     only standalone photos move. Portrait width shrinks to
-     match (100% - 48px) so it centres at the same inset. */
+  /* Mobile single-photo inset 16px, matching staging and the
+     grid/masonry inset (screenshot-verified 2026-12-31: staging
+     Academy singles at 16px, production was 24px). Grid/masonry
+     cells and home covers override figure margins to 0 with
+     higher specificity, so only standalone photos move.
+     Portrait width shrinks to match (100% - 32px) so it centres
+     at the same inset. */
   @media (max-width: 1099px) {
     .unveil {
-      margin-left: 24px;
-      margin-right: 24px;
+      margin-left: 16px;
+      margin-right: 16px;
     }
     .unveil--portrait {
-      width: min(calc(100% - 48px), calc(600px * var(--ar-num)));
+      width: min(calc(100% - 32px), calc(600px * var(--ar-num)));
       margin-inline: auto;
     }
   }
