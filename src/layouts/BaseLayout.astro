@@ -956,9 +956,25 @@ const showLayoutSwitcher = import.meta.env.DEV && layout && slug;
     margin-bottom: 16px;
     list-style: none;
   }
-  /* Education degree/option separate paragraphs, tight 4px gap. */
-  ._post_root .resume h2 + p + p {
-    margin-top: 4px;
+  /* Education: same year-column list format as Earlier, but the
+     detail is two lines (degree, then Software Engineering
+     Option on its own line) and the year vertically centres
+     against both lines instead of baseline-aligning to the
+     first. Year taken out of flow so the detail text starts
+     at 48px on both lines. */
+  ._post_root .resume h2:last-of-type + ul {
+    margin-bottom: 0;
+  }
+  ._post_root .resume h2:last-of-type + ul li {
+    position: relative;
+    text-indent: 0;
+  }
+  ._post_root .resume h2:last-of-type + ul li strong:first-of-type {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    margin-right: 0;
   }
   ._post_root .resume ul li {
     /* NOT a grid: the li has three children (year strong, role
@@ -994,8 +1010,7 @@ const showLayoutSwitcher = import.meta.env.DEV && layout && slug;
     font-weight: normal;
     color: var(--muted);
   }
-  ._post_root .resume ul li strong:not(:first-of-type),
-  ._post_root .resume h2 + p strong {
+  ._post_root .resume ul li strong:not(:first-of-type) {
     color: var(--ink-strong);
   }
   /* Earlier link (Asia blog): bold only, no underline at rest;
