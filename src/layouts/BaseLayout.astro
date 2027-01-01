@@ -944,9 +944,8 @@ const showLayoutSwitcher = import.meta.env.DEV && layout && slug;
     color: var(--muted);
     margin-top: 0;
   }
-  ._post_root .resume .project-chips {
-    margin-left: 16px;
-  }
+  /* Project chips align with the team heading/role inside the
+     resume-teams left rule — no extra indent (2026-12-31). */
   /* Earlier: markdown list, year in a 48px mono column. Suppress
      the shared hanging bullet markers inside the resume. */
   ._post_root .resume ul {
