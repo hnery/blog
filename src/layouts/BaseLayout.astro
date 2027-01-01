@@ -1345,8 +1345,8 @@ const showLayoutSwitcher = import.meta.env.DEV && layout && slug;
   /* Prev/next pagination (design fix 9), restored from the
      original post.ejs + post.css: ._pagination { margin-top:
      20px; font-size: 0.8em } monospace, ._prev floated right
-     ("Title >" — the newer post), ._next floated left
-     ("< Title" — the older post), below the date. Flex with
+     ("Title →" — the newer post), ._next floated left
+     ("← Title" — the older post), below the date. Flex with
      space-between instead of floats so a lone link (newest /
      oldest post) stays on its original side. */
   ._pagination {
@@ -1371,7 +1371,7 @@ const showLayoutSwitcher = import.meta.env.DEV && layout && slug;
      (New York Sights and Eats / Academy Of Sciences) nearly
      touched in the middle on mobile. 44% + 44% + 24px gap
      always leaves a clear channel; arrows are bound to the
-     adjacent word with &nbsp; in PostPage so < / > never
+     adjacent word with &nbsp; in PostPage so ← / → never
      wraps alone on a line. */
   ._pagination ._prev,
   ._pagination ._next {

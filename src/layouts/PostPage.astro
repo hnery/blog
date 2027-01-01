@@ -72,9 +72,9 @@ function formatDate(d: string): string {
 // masonry re-render that one block in place.
 // Prev/next pagination (design fix 9), as in the original
 // post.ejs: below the date, monospace, ._prev floated right
-// ("Title >") and ._next floated left ("< Title"). In Hexo's
+// ("Title →") and ._next floated left ("← Title"). In Hexo's
 // newest-first post list, page.prev is the NEWER post and
-// page.next the OLDER one — hence prev on the right with ">".
+// page.next the OLDER one — hence prev on the right with "→".
 // DOM order here is next-then-prev so flex space-between puts
 // older left / newer right (and a lone link keeps its side);
 // the visual wording/order matches the original floats.
@@ -133,14 +133,14 @@ const components = {
           {olderPost && (
             <span class="_next">
               <a href={`/${slugOf(olderPost)}/`}>
-                &lt;&nbsp;{olderPost.data.title}
+                ←&nbsp;{olderPost.data.title}
               </a>
             </span>
           )}
           {newerPost && (
             <span class="_prev">
               <a href={`/${slugOf(newerPost)}/`}>
-                {newerPost.data.title}&nbsp;&gt;
+                {newerPost.data.title}&nbsp;→
               </a>
             </span>
           )}

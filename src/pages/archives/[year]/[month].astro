@@ -5,7 +5,7 @@
 // month-year link on /archives/. Header is code chips —
 // year = "2017" month = "December" (2026-12-31), no post
 // count, then that month's posts as cover cards and the
-// "< all archives" back link at the bottom, same
+// "← all archives" back link at the bottom, same
 // treatment and shared .post-list as home/tag pages (single
 // column below 1920px, 2 columns of 720px previews at 1920px+).
 import { getVisiblePosts } from '../../../lib/posts';
@@ -90,7 +90,7 @@ const { year, monthName, posts } = Astro.props;
       }
     </ul>
     <p class="tag-page-back">
-      <a href="/archives/">&lt; all archives</a>
+      <a href="/archives/">←&nbsp;all archives</a>
     </p>
   </div>
 </BaseLayout>

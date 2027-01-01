@@ -8,7 +8,7 @@
 // the title, link to the post; design fix 7). No
 // inline expand/collapse anywhere: the filtering is the page itself.
 // Header (2026-12-31): a code chip naming the filter —
-// tag = "photos" — with no post count; the "< all archives"
+// tag = "photos" — with no post count; the "← all archives"
 // back link sits at the bottom, after the cards.
 import { getVisiblePosts } from '../../lib/posts';
 import BaseLayout from '../../layouts/BaseLayout.astro';
@@ -78,7 +78,7 @@ const { tag, posts } = Astro.props;
       }
     </ul>
     <p class="tag-page-back">
-      <a href="/archives/">&lt; all archives</a>
+      <a href="/archives/">←&nbsp;all archives</a>
     </p>
   </div>
 </BaseLayout>
