@@ -999,6 +999,16 @@ const showLayoutSwitcher = import.meta.env.DEV && layout && slug;
   ._post_root .resume h2 + p strong {
     color: var(--ink-strong);
   }
+  /* Earlier link (Asia blog): bold only, no underline at rest;
+     underline returns on hover/focus as the affordance. */
+  ._post_root .resume ul li a {
+    text-decoration: none;
+  }
+  ._post_root .resume ul li a:hover,
+  ._post_root .resume ul li a:focus-visible {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
   /* SF photo after resume wrapper: staging margin-top 40.
      Specificity beats UnveilImage scoped .unveil margin. */
   ._post_root .resume + figure.unveil {
