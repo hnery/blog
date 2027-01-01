@@ -35,6 +35,8 @@ import PhotoGridMasonry from '../components/PhotoGridMasonry.astro';
 import VideoUnveil from '../components/VideoUnveil.astro';
 import Pullquote from '../components/Pullquote.astro';
 import ProjectChips from '../components/ProjectChips.astro';
+import Resume from '../components/Resume.astro';
+import ResumeTeams from '../components/ResumeTeams.astro';
 import type { CollectionEntry } from 'astro:content';
 import { getVisiblePosts } from '../lib/posts';
 
@@ -94,6 +96,8 @@ const components = {
   VideoUnveil,
   Pullquote,
   ProjectChips,
+  Resume,
+  ResumeTeams,
   PhotoGrid:
     layout === 'carousel'
       ? PhotoGridCarousel

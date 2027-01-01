@@ -1,0 +1,10 @@
+---
+// Resume.astro — column wrapper for resume.mdx. The post itself is
+// markdown (headings, paragraphs, list); this only provides the
+// .resume scope the layout CSS in BaseLayout.astro hangs off, so
+// the MDX file needs no HTML div blocks.
+---
+
+<div class="resume">
+  <slot />
+</div>

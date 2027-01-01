@@ -841,17 +841,18 @@ const showLayoutSwitcher = import.meta.env.DEV && layout && slug;
     margin: 0;
     padding: 0;
   }
-  /* Resume (2026-12-31, staging layout D "Chips"): scoped to the
-     .resume wrapper in resume.mdx so other posts are unchanged.
-     Centred header/intro over a left-aligned body; hierarchy is
-     spatial — "Software Engineer — Meta" parent on the body edge,
-     Instagram Labs / Groups indented 20px as sub-sections inside
-     one continuous left rule, project chip lists a further 16px
-     under each team. Section labels mono 12 uppercase muted;
-     Earlier roles a 48px mono year column. All spacing on the
-     4-point grid; tokens keep light/dark. Inner p/h elements
-     override the shared 640 column rules (the .resume wrapper IS
-     the column: 640 max, 20px side padding = paragraph edge). */
+  /* Resume (2026-12-31, staging layout D "Chips"): resume.mdx is
+     markdown-first — headings, paragraphs, a list — inside two
+     thin wrappers (<Resume> column, <ResumeTeams> indented rule)
+     plus <ProjectChips>. Selectors therefore target markdown
+     elements by position: h2 = section label, h3 = Meta parent,
+     h3 + p = meta line, h4 = team, h4 + p = role, first p =
+     centred intro, ul = Earlier year-column list. Centred
+     header/intro over a left-aligned body; hierarchy is spatial
+     — parent on the body edge, teams indented 20px inside one
+     continuous left rule, chip lists a further 16px. All spacing
+     on the 4-point grid; tokens keep light/dark. The .resume
+     wrapper IS the column: 640 max, 20px side padding. */
   ._post_root .resume {
     box-sizing: border-box;
     max-width: var(--post-max-text-width);
@@ -862,25 +863,23 @@ const showLayoutSwitcher = import.meta.env.DEV && layout && slug;
   ._post_root .resume p,
   ._post_root .resume h2,
   ._post_root .resume h3,
-  ._post_root .resume h4 {
+  ._post_root .resume h4,
+  ._post_root .resume ul {
     max-width: none;
     margin: 0;
     padding: 0;
   }
-  ._post_root .resume-intro {
+  /* Intro: first paragraph, centred. Element-qualified chain so
+     the shared prose text-align:left cannot beat it. */
+  ._post_root .resume > p:first-of-type {
     text-align: center;
     font-size: 16px;
     margin: 16px auto 8px;
   }
-  /* MDX wraps intro text in <p>; shared prose rule sets
-     text-align:left, which beats inheritance from the div. */
-  ._post_root .resume .resume-intro p {
-    text-align: center;
-  }
-  /* Element-qualified: must outrank the .resume h2 margin reset
-     above, or the label spacing collapses to 0 (live bug,
-     2026-12-31 — labels sat tight against preceding content). */
-  ._post_root .resume h2.resume-label {
+  /* Section labels. Element-qualified: must outrank the .resume
+     h2 margin reset above, or label spacing collapses to 0
+     (live bug, 2026-12-31). */
+  ._post_root .resume h2 {
     font-size: 12px;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -888,7 +887,7 @@ const showLayoutSwitcher = import.meta.env.DEV && layout && slug;
     margin-top: 40px;
     margin-bottom: 16px;
   }
-  ._post_root .resume h3.resume-parent {
+  ._post_root .resume h3 {
     font-family:
       -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial,
       sans-serif;
@@ -896,7 +895,7 @@ const showLayoutSwitcher = import.meta.env.DEV && layout && slug;
     line-height: 1.4;
     font-weight: bold;
   }
-  ._post_root .resume-meta {
+  ._post_root .resume h3 + p {
     font-family: Menlo, Monaco, Consolas, 'Courier New', monospace;
     font-size: 14px;
     color: var(--muted);
@@ -907,12 +906,9 @@ const showLayoutSwitcher = import.meta.env.DEV && layout && slug;
     padding-left: 20px;
     margin-top: 24px;
   }
-  ._post_root .resume-team + .resume-team {
-    margin-top: 28px;
-  }
-  ._post_root .resume h4.resume-team-name {
+  ._post_root .resume-teams h4 {
     /* Bold sans, not the mono heading stack: team names sit one
-       level below the mono parent heading. */
+       level below the parent heading. */
     font-family:
       -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial,
       sans-serif;
@@ -920,8 +916,12 @@ const showLayoutSwitcher = import.meta.env.DEV && layout && slug;
     line-height: 1.5;
     font-weight: bold;
     color: var(--ink-strong);
+    margin-top: 28px;
   }
-  ._post_root .resume-role {
+  ._post_root .resume-teams h4:first-of-type {
+    margin-top: 0;
+  }
+  ._post_root .resume-teams h4 + p {
     font-size: 15px;
     color: var(--muted);
     margin-top: 0;
@@ -929,24 +929,29 @@ const showLayoutSwitcher = import.meta.env.DEV && layout && slug;
   ._post_root .resume .project-chips {
     margin-left: 16px;
   }
-  ._post_root .resume-earlier {
+  /* Earlier: markdown list, year in a 48px mono column. Suppress
+     the shared hanging bullet markers inside the resume. */
+  ._post_root .resume ul {
     display: grid;
     gap: 12px;
+    list-style: none;
   }
-  ._post_root .resume-earlier-row {
+  ._post_root .resume ul li {
     display: grid;
     grid-template-columns: 48px 1fr;
     margin: 0;
+    padding: 0;
     font-size: 16px;
   }
-  ._post_root .resume-year {
+  ._post_root .resume ul li::before {
+    content: none;
+  }
+  ._post_root .resume ul li strong {
     font-family: Menlo, Monaco, Consolas, 'Courier New', monospace;
     font-size: 13px;
     line-height: 1.6;
+    font-weight: normal;
     color: var(--muted);
-  }
-  ._post_root .resume-education {
-    margin-bottom: 0;
   }
   /* SF photo after resume wrapper: staging margin-top 40.
      Specificity beats UnveilImage scoped .unveil margin. */
