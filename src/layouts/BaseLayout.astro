@@ -869,12 +869,24 @@ const showLayoutSwitcher = import.meta.env.DEV && layout && slug;
     margin: 0;
     padding: 0;
   }
-  /* Intro: first paragraph, centred. Element-qualified chain so
-     the shared prose text-align:left cannot beat it. */
+  /* Intro: first paragraph is the centred mono location chip
+     (locked 2026-12-31: `Vancouver → Bay Area`); second is the
+     centred Meta line. Element-qualified chain so the shared
+     prose text-align:left cannot beat centring. */
   ._post_root .resume > p:first-of-type {
     text-align: center;
     font-size: 16px;
-    margin: 16px auto 8px;
+    margin: 16px auto 12px;
+  }
+  ._post_root .resume > p:first-of-type code {
+    display: inline-block;
+    font-family: Menlo, Monaco, Consolas, 'Courier New', monospace;
+    font-size: 14px;
+    line-height: 1.4;
+    background: var(--faint);
+    color: var(--ink);
+    padding: 4px 8px;
+    border-radius: 8px;
   }
   /* Second intro paragraph (Meta line) also centred under blurb. */
   ._post_root .resume > p:nth-of-type(2) {
