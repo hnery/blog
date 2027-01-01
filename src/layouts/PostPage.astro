@@ -37,6 +37,7 @@ import Pullquote from '../components/Pullquote.astro';
 import ProjectChips from '../components/ProjectChips.astro';
 import Resume from '../components/Resume.astro';
 import ResumeTeams from '../components/ResumeTeams.astro';
+import SocialChips from '../components/SocialChips.astro';
 import type { CollectionEntry } from 'astro:content';
 import { getVisiblePosts } from '../lib/posts';
 
@@ -98,6 +99,7 @@ const components = {
   ProjectChips,
   Resume,
   ResumeTeams,
+  SocialChips,
   PhotoGrid:
     layout === 'carousel'
       ? PhotoGridCarousel

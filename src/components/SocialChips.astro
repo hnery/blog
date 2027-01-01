@@ -1,0 +1,100 @@
+---
+// SocialChips.astro — social links as centred grey mono chips
+// (resume top, 2026-12-31), matching ProjectChips linked style:
+// border, ink-strong text, hover wash + underline. Icons are
+// simple inline SVG glyphs in the official marks' style (no
+// hotlinked assets), currentColor so light/dark tokens apply.
+const links = [
+  {
+    label: '@hnerylnug',
+    href: 'https://instagram.com/hnerylnug',
+    aria: 'Instagram @hnerylnug (opens in new tab)',
+    icon: 'instagram',
+  },
+  {
+    label: '@hnerylnug',
+    href: 'https://threads.net/@hnerylnug',
+    aria: 'Threads @hnerylnug (opens in new tab)',
+    icon: 'threads',
+  },
+  {
+    label: 'LinkedIn',
+    href: 'https://www.linkedin.com/in/henry-l-b0a65b27',
+    aria: 'LinkedIn (opens in new tab)',
+    icon: 'linkedin',
+  },
+];
+---
+
+<div class="social-chips">
+  {
+    links.map((link) => (
+      <a
+        class="social-chip"
+        href={link.href}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={link.aria}
+      >
+        {link.icon === 'instagram' && (
+          <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="2.5" y="2.5" width="19" height="19" rx="5.5" />
+            <circle cx="12" cy="12" r="4.25" />
+            <circle cx="17.4" cy="6.6" r="0.6" fill="currentColor" stroke="none" />
+          </svg>
+        )}
+        {link.icon === 'threads' && (
+          <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M12 3.5c4.7 0 8.5 3.8 8.5 8.5s-3.8 8.5-8.5 8.5S3.5 16.7 3.5 12c0-3.2 2.2-5.9 5.2-6.7" />
+            <path d="M15.8 8.2c.9.8 1.4 2 1.4 3.3 0 2.3-1.8 4-4.1 4-2 0-3.6-1.5-3.6-3.5s1.6-3.6 3.7-3.6c1.5 0 2.8.9 3.3 2.2.4 1.1.2 2.4-.6 3.2" />
+          </svg>
+        )}
+        {link.icon === 'linkedin' && (
+          <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="currentColor">
+            <path d="M4.98 3.5a2.49 2.49 0 1 1 0 4.98 2.49 2.49 0 0 1 0-4.98ZM3 9h4v12H3zM9 9h3.8v1.7h.1c.5-1 1.8-2 3.8-2 4 0 4.8 2.6 4.8 6V21h-4v-5.5c0-1.3 0-3-1.9-3s-2.1 1.4-2.1 2.9V21H9z" />
+          </svg>
+        )}
+        <span class="social-chip-label">{link.label}</span>
+      </a>
+    ))
+  }
+</div>
+
+<style>
+  .social-chips {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin: 12px auto 0;
+  }
+  .social-chip {
+    font-family: Menlo, Monaco, Consolas, 'Courier New', monospace;
+    font-size: 13px;
+    line-height: 1.4;
+    box-sizing: border-box;
+    min-height: 28px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--month-bg);
+    color: var(--ink-strong);
+    border: 1px solid var(--muted);
+    border-radius: 8px;
+    padding: 4px 8px;
+    text-decoration: none;
+  }
+  .social-chip svg {
+    flex: none;
+    display: block;
+  }
+  .social-chip:hover,
+  .social-chip:focus-visible {
+    background: var(--faint);
+  }
+  .social-chip:hover .social-chip-label,
+  .social-chip:focus-visible .social-chip-label {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+</style>
