@@ -1260,9 +1260,11 @@ const showLayoutSwitcher = import.meta.env.DEV && layout && slug;
     background: rgba(0, 0, 0, 0.45);
     color: #fff;
     font-family: Menlo, Monaco, Consolas, 'Courier New', monospace;
-    font-size: 1.4em;
+    /* ← / → (2026-12-31, was ‹ / ›): wider glyphs, so a step
+       smaller than the old 1.4em to sit inside the 44px circle. */
+    font-size: 1.125em;
     line-height: 1;
-    padding: 0 0 4px;
+    padding: 0 0 2px;
     cursor: pointer;
   }
   .carousel-nav:hover,

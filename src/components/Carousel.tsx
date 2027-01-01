@@ -382,7 +382,7 @@ export default function Carousel({
           onClick={() => navigate(-1)}
           aria-label="Previous photo"
         >
-          ‹
+          ←
         </button>
         <button
           type="button"
@@ -390,7 +390,7 @@ export default function Carousel({
           onClick={() => navigate(1)}
           aria-label="Next photo"
         >
-          ›
+          →
         </button>
         <div className="carousel-dots" role="tablist" aria-label="Choose photo">
           {images.map((_, i) => (
