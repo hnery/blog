@@ -41,7 +41,7 @@ const showLayoutSwitcher = import.meta.env.DEV && layout && slug;
       <ul class="list-unstyled">
         <li class="_brand"><a href="/">hnery</a></li>
         <li><a href="/archives/">Archives</a></li>
-        <li><a href="/about/">About</a></li>
+        <li><a href="/resume/">About</a></li>
       </ul>
       {
         tags.length > 0 && (
@@ -875,6 +875,12 @@ const showLayoutSwitcher = import.meta.env.DEV && layout && slug;
     text-align: center;
     font-size: 16px;
     margin: 16px auto 8px;
+  }
+  /* Second intro paragraph (Meta line) also centred under blurb. */
+  ._post_root .resume > p:nth-of-type(2) {
+    text-align: center;
+    font-size: 16px;
+    margin: 0 auto 8px;
   }
   /* Section labels. Element-qualified: must outrank the .resume
      h2 margin reset above, or label spacing collapses to 0
