@@ -933,22 +933,20 @@ const showLayoutSwitcher = import.meta.env.DEV && layout && slug;
      the shared hanging bullet markers inside the resume. */
   ._post_root .resume ul {
     display: grid;
-    /* Staging rows are paragraphs (16px prose margins) + 12px row
-       margin; grid gap 12 alone rendered tighter live. 20px gap
-       gives the same ~46px baseline rhythm at 16/1.6. */
+    /* 20px gap gives ~46px baseline rhythm at 16/1.6, matching
+       staging/live screenshot rhythm. */
     gap: 20px;
     margin-bottom: 16px;
     list-style: none;
   }
-  /* Education degree/option are separate paragraphs in staging
-     (prose margin between); MDX hard-break rendered one tight
-     paragraph live. */
+  /* Education degree/option separate paragraphs, tight 4px gap. */
   ._post_root .resume h2 + p + p {
-    margin-top: 16px;
+    margin-top: 4px;
   }
   ._post_root .resume ul li {
     display: grid;
     grid-template-columns: 48px 1fr;
+    align-items: center;
     margin: 0;
     padding: 0;
     font-size: 16px;
@@ -956,12 +954,18 @@ const showLayoutSwitcher = import.meta.env.DEV && layout && slug;
   ._post_root .resume ul li::before {
     content: none;
   }
-  ._post_root .resume ul li strong {
+  /* Year is the first strong: mono muted, not bold ink. Role/company
+     strong keeps inherited sans bold ink. */
+  ._post_root .resume ul li strong:first-of-type {
     font-family: Menlo, Monaco, Consolas, 'Courier New', monospace;
     font-size: 13px;
     line-height: 1.6;
     font-weight: normal;
     color: var(--muted);
+  }
+  ._post_root .resume ul li strong:not(:first-of-type),
+  ._post_root .resume h2 + p strong {
+    color: var(--ink-strong);
   }
   /* SF photo after resume wrapper: staging margin-top 40.
      Specificity beats UnveilImage scoped .unveil margin. */
