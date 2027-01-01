@@ -956,25 +956,13 @@ const showLayoutSwitcher = import.meta.env.DEV && layout && slug;
     margin-bottom: 16px;
     list-style: none;
   }
-  /* Education: same year-column list format as Earlier, but the
-     detail is two lines (degree, then Software Engineering
-     Option on its own line) and the year vertically centres
-     against both lines instead of baseline-aligning to the
-     first. Year taken out of flow so the detail text starts
-     at 48px on both lines. */
+  /* Education: same year-column list format as Earlier. Detail
+     is three lines (degree, university, Software Engineering
+     Option); the shared hanging-indent rules below baseline-
+     align the year with the first line, and lines two and three
+     start at the same 48px detail edge. */
   ._post_root .resume h2:last-of-type + ul {
     margin-bottom: 0;
-  }
-  ._post_root .resume h2:last-of-type + ul li {
-    position: relative;
-    text-indent: 0;
-  }
-  ._post_root .resume h2:last-of-type + ul li strong:first-of-type {
-    position: absolute;
-    left: 0;
-    top: 50%;
-    transform: translateY(-50%);
-    margin-right: 0;
   }
   ._post_root .resume ul li {
     /* NOT a grid: the li has three children (year strong, role
