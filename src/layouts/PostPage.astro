@@ -125,7 +125,13 @@ const components = {
 
     <Content components={components} />
 
-    <div class="text-center monospace _date">{formatDate(date)}</div>
+    {
+      /* Resume is a standing page, not a dated post — no date footer.
+         Prev/next below still applies. */
+      slug !== 'resume' && (
+        <div class="text-center monospace _date">{formatDate(date)}</div>
+      )
+    }
 
     {
       (newerPost || olderPost) && (
